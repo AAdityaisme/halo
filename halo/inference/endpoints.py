@@ -9,7 +9,11 @@ DEFAULT_LOCAL_SERVER_URL = "http://localhost:8000"
 DEFAULT_LOCAL_BASE_URL = f"{DEFAULT_LOCAL_SERVER_URL}/v1"
 DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # Each hosted vendor's own host and the variable holding its key, which reaches no other host.
-HOSTED_API_KEY_VARIABLES = {"openrouter.ai": "OPENROUTER_API_KEY", "api.openai.com": "OPENAI_API_KEY"}
+HOSTED_API_KEY_VARIABLES = {
+    "openrouter.ai": "OPENROUTER_API_KEY",
+    "api.openai.com": "OPENAI_API_KEY",
+    "api.tokenfactory.nebius.com": "NEBIUS_API_KEY",
+}
 # What a keyless local server (no --api-key) accepts: the SDK refuses to build a client without some key.
 LOCAL_SERVER_API_KEY = "EMPTY"
 

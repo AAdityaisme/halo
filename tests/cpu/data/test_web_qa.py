@@ -141,5 +141,18 @@ def test_no_request_starts_once_the_budget_is_spent():
     assert report.requests == 2 and report.skipped_over_budget == 1
 
 
+def test_a_host_that_reports_no_cost_is_priced_by_its_tokens():
+    pair = {"question": "What is the capital of France?", "answer": "Paris", "evidence": "Paris is the capital"}
+    passages = [Passage(url=f"https://x.org/{i}", title="P", text=_PARIS) for i in range(3)]
+    client = _ScriptedClient([_reply([pair], cost=None) for _ in passages])
+
+    _, report = _build(
+        client, passages, pairs_per_passage=1, max_concurrency=1, max_cost_usd=0.5, usd_per_million_tokens=(1000, 2000)
+    )
+
+    assert report.cost_usd == pytest.approx(2 * (300 * 1000 + 80 * 2000) / 1e6)
+    assert report.requests == 2 and report.skipped_over_budget == 1
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

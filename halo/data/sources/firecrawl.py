@@ -55,10 +55,12 @@ class FirecrawlClient:
         self._headers = {"Authorization": f"Bearer {key}"}
         self.credits_used = 0
 
-    def search(self, query: str, *, limit: int) -> list[WebPage]:
-        reply = self._call(
-            "POST", f"{FIRECRAWL_BASE_URL}/search", {"query": query, "limit": limit, "scrapeOptions": _SCRAPE_OPTIONS}
-        )
+    def search(self, query: str, *, limit: int, tbs: str | None = None) -> list[WebPage]:
+        """``tbs`` is Google's time filter (``qdr:m`` is the past month)."""
+        body: dict[str, Any] = {"query": query, "limit": limit, "scrapeOptions": _SCRAPE_OPTIONS}
+        if tbs:
+            body["tbs"] = tbs
+        reply = self._call("POST", f"{FIRECRAWL_BASE_URL}/search", body)
         self.credits_used += int(reply.get("creditsUsed") or 0)
         return _pages(reply.get("data", {}).get("web", []))
 

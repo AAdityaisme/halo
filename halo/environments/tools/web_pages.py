@@ -21,17 +21,22 @@ def _scrape(url: str) -> WebPage | None:
         return FirecrawlClient(http=http).scrape(url)
 
 
-def read_page(url: str, max_chars: int = DEFAULT_PAGE_CHARS) -> str:
-    """Raises on a Firecrawl fault or a missing key, which the protocol prices as a failed call and the cache does not
-    keep."""
+def render_page(page: WebPage, max_chars: int) -> str:
+    """The page's title, URL and markdown cut to ``max_chars``, clamped to ``[1, MAX_PAGE_CHARS]``."""
     budget = max(1, min(int(max_chars), MAX_PAGE_CHARS))
-    page = _scrape(url)
-    if page is None:
-        return f"{url}: the page has no readable text."
     text = page.markdown[:budget]
     if len(page.markdown) > budget:
         text += f"\n\n[page cut at {budget} of {len(page.markdown)} characters]"
     return f"# {page.title}\nURL: {page.url}\n\n{text}"
+
+
+def read_page(url: str, max_chars: int = DEFAULT_PAGE_CHARS) -> str:
+    """Raises on a Firecrawl fault or a missing key, which the protocol prices as a failed call and the cache does not
+    keep."""
+    page = _scrape(url)
+    if page is None:
+        return f"{url}: the page has no readable text."
+    return render_page(page, max_chars)
 
 
 async def async_read_page(url: str, max_chars: int = DEFAULT_PAGE_CHARS) -> str:

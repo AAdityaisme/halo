@@ -49,8 +49,11 @@ class _OpenRouter(FakeChatClient):
 
 @pytest.fixture
 def services(monkeypatch):
+    searches: list[dict] = []
+
     def firecrawl_handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/v2/search"
+        searches.append(json.loads(request.content))
         web = [
             {"url": url, "title": url.rsplit("/", 1)[1], "markdown": text}
             for url, text in (
@@ -64,6 +67,7 @@ def services(monkeypatch):
     client = httpx.Client
     monkeypatch.setattr(firecrawl.httpx, "Client", lambda **kwargs: client(transport=transport, **kwargs))
     openrouter = _OpenRouter()
+    openrouter.searches = searches
     monkeypatch.setattr(cli, "build_openai_client", lambda **kwargs: openrouter)
     monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-test")
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
@@ -98,6 +102,7 @@ def test_search_to_a_grounded_split_with_its_spend(services, tmp_path, capsys):
     rows = train + test
     assert sorted(r["answer"] for r in rows) == ["1887 to 1889", "Paris"]
     assert len(_read(out / "pages.jsonl")) == 2
+    assert [p["url"] for p in _read(out / "train_pages.jsonl")] == [train[0]["source_url"]]
     report = json.loads((out / "report.json").read_text())
     assert report["firecrawl_credits"] == 2 and report["ungrounded"] == 1 and report["kept"] == 2
     assert report["cost_usd"] == pytest.approx(0.0004)
@@ -130,6 +135,76 @@ def test_a_run_with_no_key_for_the_writer_stops_before_any_request(services, tmp
     with pytest.raises(SystemExit, match="OPENROUTER_API_KEY"):
         cli.main(["--search", "Paris", "--model", "m", "--output_dir", str(tmp_path), "--min_passage_chars", "50"])
     assert services.requests == []
+
+
+def test_queries_come_from_a_file_with_a_recency_filter_and_stop_at_the_credit_cap(services, tmp_path):
+    queries = tmp_path / "queries.txt"
+    queries.write_text("Paris landmarks\n\n# a comment\nEiffel Tower history\nLouvre\n")
+
+    cli.main(
+        [
+            "--queries_file",
+            str(queries),
+            "--tbs",
+            "qdr:m",
+            "--max_firecrawl_credits",
+            "4",
+            "--model",
+            "m",
+            "--output_dir",
+            str(tmp_path / "out"),
+            "--min_passage_chars",
+            "50",
+        ]
+    )
+
+    assert [s["query"] for s in services.searches] == ["Paris landmarks", "Eiffel Tower history"]
+    assert {s["tbs"] for s in services.searches} == {"qdr:m"}
+    report = json.loads((tmp_path / "out" / "report.json").read_text())
+    assert report["firecrawl_credits"] == 4 and report["firecrawl_skipped_over_budget"] == 1
+
+
+def test_fresh_items_exclude_every_page_an_earlier_snapshot_holds(services, tmp_path):
+    first = tmp_path / "train"
+    cli.main(["--search", "Paris", "--model", "m", "--output_dir", str(first), "--min_passage_chars", "50"])
+    pages = _read(first / "pages.jsonl")
+    (tmp_path / "old.jsonl").write_text(json.dumps(pages[0]) + "\n")
+
+    cli.main(
+        [
+            "--search",
+            "Paris",
+            "--exclude_pages",
+            str(tmp_path / "old.jsonl"),
+            "--model",
+            "m",
+            "--output_dir",
+            str(tmp_path / "fresh"),
+            "--min_passage_chars",
+            "50",
+        ]
+    )
+
+    fresh = _read(tmp_path / "fresh" / "pages.jsonl")
+    assert [p["url"] for p in fresh] == [pages[1]["url"]]
+    rows = _read(tmp_path / "fresh" / "train.jsonl") + _read(tmp_path / "fresh" / "test.jsonl")
+    assert {r["source_url"] for r in rows} == {pages[1]["url"]}
+
+
+def test_a_token_factory_writer_reads_its_own_key_and_needs_prices_to_cap_its_spend(
+    services, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    monkeypatch.setenv("NEBIUS_API_KEY", "nb-test")
+    argv = ["--search", "Paris", "--model", "Qwen/Qwen3-235B-A22B-Instruct-2507", "--output_dir", str(tmp_path)]
+
+    argv += ["--base_url", "https://api.tokenfactory.nebius.com/v1/", "--min_passage_chars", "50"]
+
+    with pytest.raises(SystemExit):
+        cli.main(argv)
+    assert "usd_per_million_tokens" in capsys.readouterr().err
+    assert services.requests == [] and services.searches == []
+    assert cli.main([*argv, "--usd_per_million_tokens", "0.2", "0.6"]) == 0
 
 
 if __name__ == "__main__":

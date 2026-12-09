@@ -9,6 +9,7 @@ import logging
 import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -140,9 +141,11 @@ async def build_web_qa_rows(
     pairs_per_passage: int,
     max_concurrency: int = 8,
     max_cost_usd: float | None = None,
+    usd_per_million_tokens: tuple[float, float] | None = None,
 ) -> tuple[list[dict[str, Any]], WebQAReport]:
     """One request per passage; rows come back in passage order. A failed request or an unparseable reply is counted,
-    never raised, and no request starts once the reported spend reaches ``max_cost_usd``."""
+    never raised, and no request starts once the spend reaches ``max_cost_usd``. A reply carrying no ``usage.cost``
+    (any host but OpenRouter) is priced at ``usd_per_million_tokens``, (prompt, completion)."""
     report = WebQAReport()
     semaphore = asyncio.Semaphore(max_concurrency)
 
@@ -155,9 +158,15 @@ async def build_web_qa_rows(
             try:
                 completion = await chat_completion(client, **_request(model, passage, pairs_per_passage))
                 usage = getattr(completion, "usage", None)
-                report.prompt_tokens += int(getattr(usage, "prompt_tokens", 0) or 0)
-                report.completion_tokens += int(getattr(usage, "completion_tokens", 0) or 0)
-                report.cost_usd += float(getattr(usage, "cost", 0) or 0)
+                prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
+                completion_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
+                report.prompt_tokens += prompt_tokens
+                report.completion_tokens += completion_tokens
+                reported = getattr(usage, "cost", None)
+                if reported is None and usd_per_million_tokens is not None:
+                    prompt_price, completion_price = usd_per_million_tokens
+                    reported = (prompt_tokens * prompt_price + completion_tokens * completion_price) / 1e6
+                report.cost_usd += float(reported or 0)
                 return _pairs(completion.choices[0].message.content)
             except Exception as e:
                 report.failed += 1
@@ -183,6 +192,17 @@ async def build_web_qa_rows(
     return rows, report
 
 
+@dataclass
+class CollectReport:
+    requests: int = 0
+    skipped_over_budget: int = 0
+
+
+def _scraped(firecrawl: FirecrawlClient, url: str) -> list[WebPage]:
+    page = firecrawl.scrape(url)
+    return [page] if page is not None else []
+
+
 def collect_pages(
     firecrawl: FirecrawlClient,
     *,
@@ -192,12 +212,23 @@ def collect_pages(
     search_limit: int,
     crawl_limit: int,
     include_paths: list[str] | None = None,
-) -> list[WebPage]:
-    """Every search result, scraped URL and crawled page, in that order; ``split_passages`` drops the repeats."""
-    pages = [page for query in queries for page in firecrawl.search(query, limit=search_limit)]
-    pages += [page for url in urls if (page := firecrawl.scrape(url)) is not None]
-    pages += [page for url in crawls for page in firecrawl.crawl(url, limit=crawl_limit, include_paths=include_paths)]
-    return pages
+    tbs: str | None = None,
+    max_credits: int | None = None,
+) -> tuple[list[WebPage], CollectReport]:
+    """Every search result, scraped URL and crawled page, in that order; ``split_passages`` drops the repeats. No
+    request starts once ``firecrawl.credits_used`` reaches ``max_credits``, so the spend overshoots by one request."""
+    report = CollectReport()
+    requests = [partial(firecrawl.search, query, limit=search_limit, tbs=tbs) for query in queries]
+    requests += [partial(_scraped, firecrawl, url) for url in urls]
+    requests += [partial(firecrawl.crawl, url, limit=crawl_limit, include_paths=include_paths) for url in crawls]
+    pages: list[WebPage] = []
+    for request in requests:
+        if max_credits is not None and firecrawl.credits_used >= max_credits:
+            report.skipped_over_budget += 1
+            continue
+        report.requests += 1
+        pages += request()
+    return pages, report
 
 
 def save_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> None:

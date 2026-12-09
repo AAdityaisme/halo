@@ -2,7 +2,7 @@
 active episode's :class:`SandboxSession`, resolved per call, whose working dir persists across turns."""
 
 import functools
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 
 from halo.env import env_flag
@@ -22,13 +22,16 @@ from halo.environments.tools.web_pages import (
     MAX_PAGE_CHARS,
     async_read_page,
     read_page,
+    render_page,
 )
 from halo.environments.tools.web_search import (
     DEFAULT_MAX_RESULTS,
     async_web_search,
+    format_search_results,
     validate_search_backend,
     web_search,
 )
+from halo.environments.tools.web_snapshot import load_web_snapshot
 
 # What the file tools tell the model over each store: a simulated absolute-path filesystem, a persistent workspace.
 _SIMULATED_FILE_TEXTS = {
@@ -126,6 +129,43 @@ def build_python_tools(
     return build_code_tools(language="python", timeout=timeout, sandbox=sandbox, tool_name="python")
 
 
+def _web_search_tool(handler: Callable[..., str], async_handler: Callable[..., Awaitable[str]] | None) -> NativeTool:
+    return NativeTool(
+        name="web_search",
+        description="Search the web for information on any topic. Returns titles, snippets, and URLs.",
+        parameters=[
+            ToolParameter(name="query", type="string", description="The search query"),
+            ToolParameter(
+                name="max_results",
+                type="integer",
+                description=f"Maximum number of results (default {DEFAULT_MAX_RESULTS})",
+                required=False,
+            ),
+        ],
+        handler=lambda query, max_results=DEFAULT_MAX_RESULTS: handler(query, int(max_results)),
+        async_handler=async_handler
+        and (lambda query, max_results=DEFAULT_MAX_RESULTS: async_handler(query, int(max_results))),
+    )
+
+
+def _read_page_tool(handler: Callable[..., str], async_handler: Callable[..., Awaitable[str]] | None) -> NativeTool:
+    return NativeTool(
+        name="read_page",
+        description="Read a web page (e.g. a search result's URL) as clean markdown of its main content.",
+        parameters=[
+            ToolParameter(name="url", type="string", description="The page URL"),
+            ToolParameter(
+                name="max_chars",
+                type="integer",
+                description=f"Characters to return (default {DEFAULT_PAGE_CHARS}, at most {MAX_PAGE_CHARS})",
+                required=False,
+            ),
+        ],
+        handler=lambda url, max_chars=DEFAULT_PAGE_CHARS: handler(url, int(max_chars)),
+        async_handler=async_handler and (lambda url, max_chars=DEFAULT_PAGE_CHARS: async_handler(url, int(max_chars))),
+    )
+
+
 def build_search_tools(backend: str | None = None) -> NativeToolRegistry:
     """``backend=None`` auto-selects by available API key (Serper, Brave, Tavily, Keenable, Firecrawl, then keyless
     DuckDuckGo);
@@ -134,24 +174,9 @@ def build_search_tools(backend: str | None = None) -> NativeToolRegistry:
     validate_search_backend(backend)
     registry = NativeToolRegistry()
     registry.register(
-        NativeTool(
-            name="web_search",
-            description="Search the web for information on any topic. Returns titles, snippets, and URLs.",
-            parameters=[
-                ToolParameter(name="query", type="string", description="The search query"),
-                ToolParameter(
-                    name="max_results",
-                    type="integer",
-                    description=f"Maximum number of results (default {DEFAULT_MAX_RESULTS})",
-                    required=False,
-                ),
-            ],
-            handler=lambda query, max_results=DEFAULT_MAX_RESULTS: web_search(
-                query, max_results=int(max_results), backend=backend
-            ),
-            async_handler=lambda query, max_results=DEFAULT_MAX_RESULTS: async_web_search(
-                query, max_results=int(max_results), backend=backend
-            ),
+        _web_search_tool(
+            lambda query, max_results: web_search(query, max_results=max_results, backend=backend),
+            lambda query, max_results: async_web_search(query, max_results=max_results, backend=backend),
         )
     )
     return registry
@@ -160,23 +185,23 @@ def build_search_tools(backend: str | None = None) -> NativeToolRegistry:
 def build_page_tools() -> NativeToolRegistry:
     """``read_page`` over Firecrawl, keyed by ``FIRECRAWL_API_KEY`` at each call like the keyed search backends."""
     registry = NativeToolRegistry()
-    registry.register(
-        NativeTool(
-            name="read_page",
-            description="Read a web page (e.g. a search result's URL) as clean markdown of its main content.",
-            parameters=[
-                ToolParameter(name="url", type="string", description="The page URL"),
-                ToolParameter(
-                    name="max_chars",
-                    type="integer",
-                    description=f"Characters to return (default {DEFAULT_PAGE_CHARS}, at most {MAX_PAGE_CHARS})",
-                    required=False,
-                ),
-            ],
-            handler=lambda url, max_chars=DEFAULT_PAGE_CHARS: read_page(url, max_chars=int(max_chars)),
-            async_handler=lambda url, max_chars=DEFAULT_PAGE_CHARS: async_read_page(url, max_chars=int(max_chars)),
-        )
-    )
+    registry.register(_read_page_tool(read_page, async_read_page))
+    return registry
+
+
+def build_snapshot_tools(pages_file: str) -> NativeToolRegistry:
+    """``web_search`` and ``read_page`` over the frozen web in ``pages_file``, with the live tools' schemas and output
+    formats. The file is read at the first call (once per process), so the tools build before the data exists."""
+
+    def search(query: str, max_results: int) -> str:
+        return format_search_results(load_web_snapshot(pages_file).search(query, max_results), max_results)
+
+    def read(url: str, max_chars: int) -> str:
+        return render_page(load_web_snapshot(pages_file).page(url), max_chars)
+
+    registry = NativeToolRegistry()
+    registry.register(_web_search_tool(search, None))
+    registry.register(_read_page_tool(read, None))
     return registry
 
 

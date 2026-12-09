@@ -20,7 +20,7 @@ _ALLOW_MOCK_SEARCH_FLAG = "HALO_ALLOW_MOCK_SEARCH"
 _KEENABLE_SNIPPET_CHARS = 500
 
 
-def _format_results(results: list[dict[str, Any]], max_results: int) -> str:
+def format_search_results(results: list[dict[str, Any]], max_results: int) -> str:
     if not results:
         return "No results found."
     lines = []
@@ -249,7 +249,7 @@ def web_search_raw(
 
 
 def web_search(query: str, max_results: int = DEFAULT_MAX_RESULTS, backend: str | None = None) -> str:
-    return _format_results(web_search_raw(query, max_results, backend), max_results)
+    return format_search_results(web_search_raw(query, max_results, backend), max_results)
 
 
 async def async_web_search(query: str, max_results: int = DEFAULT_MAX_RESULTS, backend: str | None = None) -> str:
@@ -259,4 +259,4 @@ async def async_web_search(query: str, max_results: int = DEFAULT_MAX_RESULTS, b
         results = await impl.async_(query=query, max_results=max_results)
     except Exception as e:
         raise _backend_failure(backend, e) from e
-    return _format_results(results, max_results)
+    return format_search_results(results, max_results)

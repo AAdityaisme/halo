@@ -54,7 +54,7 @@ from halo.environments.tools.toolsets import (
     build_search_tools,
     build_simulated_file_tools,
 )
-from halo.environments.tools.web_search import _format_results, async_web_search, web_search, web_search_raw
+from halo.environments.tools.web_search import async_web_search, format_search_results, web_search, web_search_raw
 from halo.rewards.graders.matching import exact_match, is_correct_answer, normalize_text, numeric_match
 from halo.rewards.terms import OBJECTIVE_REWARD_KEY, EnvironmentTerm
 from tests.common.code_contests import StubSandbox
@@ -1397,18 +1397,18 @@ def test_a_failing_search_backend_is_logged_once_by_the_protocol(monkeypatch, ca
 
 
 def test_web_search_format_results():
-    assert _format_results([], max_results=5) == "No results found."
+    assert format_search_results([], max_results=5) == "No results found."
 
     results = [
         {"title": "Title 1", "url": "https://example.com/1", "snippet": "Snippet 1"},
         {"title": "Title 2", "url": "https://example.com/2", "snippet": "Snippet 2"},
     ]
-    formatted = _format_results(results, max_results=5)
+    formatted = format_search_results(results, max_results=5)
     assert "Title 1" in formatted
     assert "Title 2" in formatted
     assert "https://example.com/1" in formatted
 
-    formatted_1 = _format_results(results, max_results=1)
+    formatted_1 = format_search_results(results, max_results=1)
     assert "Title 1" in formatted_1
     assert "Title 2" not in formatted_1
 
