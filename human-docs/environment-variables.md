@@ -44,8 +44,9 @@ to choose the volume yourself: `make` does not read `.env`, so a value set only 
 - `OPENAI_API_KEY` / `OPENROUTER_API_KEY`: the external-LLM judge and the
   generation scripts.
 - `WHITECIRCLE_API_KEY`: a `whitecircle` reward term.
-- `SERPER_API_KEY` / `TAVILY_API_KEY` / `BRAVE_API_KEY` / `KEENABLE_API_KEY`:
-  the matching web-search backend. `duckduckgo` needs none.
+- `SERPER_API_KEY` / `TAVILY_API_KEY` / `BRAVE_API_KEY` / `KEENABLE_API_KEY` /
+  `FIRECRAWL_API_KEY`: the matching web-search backend. `duckduckgo` needs none.
+  `FIRECRAWL_API_KEY` also keys the `read_page` tool and the web-QA dataset builder.
 - `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, or a mounted `~/.modal.toml`: the
   `modal` code sandbox
   ([Modal](../agent-docs/training-methods/async-grpo/environments/sandbox.md#modal) ↗).

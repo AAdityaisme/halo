@@ -41,7 +41,9 @@ def test_search_posts_the_query_and_returns_each_scraped_result_as_a_page():
         {"url": "https://en.wikipedia.org/wiki/Paris", "title": "Paris", "description": "Capital.", **_PARIS},
         {"url": "https://example.com/empty", "title": "Empty", "description": "No body.", "markdown": None},
     ]
-    client = _client(lambda r: httpx.Response(200, json={"success": True, "data": {"web": web}, "creditsUsed": 3}), sent)
+    client = _client(
+        lambda r: httpx.Response(200, json={"success": True, "data": {"web": web}, "creditsUsed": 3}), sent
+    )
 
     pages = client.search("capital of France", limit=2)
 
@@ -68,7 +70,9 @@ def test_crawl_polls_until_done_and_follows_every_next_page():
     sent: list[httpx.Request] = []
     replies = iter(
         [
-            httpx.Response(200, json={"success": True, "id": "job-1", "url": "https://api.firecrawl.dev/v2/crawl/job-1"}),
+            httpx.Response(
+                200, json={"success": True, "id": "job-1", "url": "https://api.firecrawl.dev/v2/crawl/job-1"}
+            ),
             httpx.Response(200, json={"status": "scraping", "total": 2, "completed": 0, "data": []}),
             httpx.Response(
                 200,
@@ -81,7 +85,9 @@ def test_crawl_polls_until_done_and_follows_every_next_page():
                     "next": "https://api.firecrawl.dev/v2/crawl/job-1?skip=1",
                 },
             ),
-            httpx.Response(200, json={"status": "completed", "total": 2, "completed": 2, "creditsUsed": 2, "data": [_LYON]}),
+            httpx.Response(
+                200, json={"status": "completed", "total": 2, "completed": 2, "creditsUsed": 2, "data": [_LYON]}
+            ),
         ]
     )
     client = _client(lambda r: next(replies), sent)

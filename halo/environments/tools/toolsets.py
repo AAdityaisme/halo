@@ -17,6 +17,12 @@ from halo.environments.tools.definitions import (
     NativeToolRegistry,
     ToolParameter,
 )
+from halo.environments.tools.web_pages import (
+    DEFAULT_PAGE_CHARS,
+    MAX_PAGE_CHARS,
+    async_read_page,
+    read_page,
+)
 from halo.environments.tools.web_search import (
     DEFAULT_MAX_RESULTS,
     async_web_search,
@@ -121,7 +127,8 @@ def build_python_tools(
 
 
 def build_search_tools(backend: str | None = None) -> NativeToolRegistry:
-    """``backend=None`` auto-selects by available API key (Serper, Brave, Tavily, Keenable, then keyless DuckDuckGo);
+    """``backend=None`` auto-selects by available API key (Serper, Brave, Tavily, Keenable, Firecrawl, then keyless
+    DuckDuckGo);
     ``mock`` also needs ``HALO_ALLOW_MOCK_SEARCH=1``. Validated here, so an environment never runs every episode on a
     backend it cannot select."""
     validate_search_backend(backend)
@@ -145,6 +152,29 @@ def build_search_tools(backend: str | None = None) -> NativeToolRegistry:
             async_handler=lambda query, max_results=DEFAULT_MAX_RESULTS: async_web_search(
                 query, max_results=int(max_results), backend=backend
             ),
+        )
+    )
+    return registry
+
+
+def build_page_tools() -> NativeToolRegistry:
+    """``read_page`` over Firecrawl, keyed by ``FIRECRAWL_API_KEY`` at each call like the keyed search backends."""
+    registry = NativeToolRegistry()
+    registry.register(
+        NativeTool(
+            name="read_page",
+            description="Read a web page (e.g. a search result's URL) as clean markdown of its main content.",
+            parameters=[
+                ToolParameter(name="url", type="string", description="The page URL"),
+                ToolParameter(
+                    name="max_chars",
+                    type="integer",
+                    description=f"Characters to return (default {DEFAULT_PAGE_CHARS}, at most {MAX_PAGE_CHARS})",
+                    required=False,
+                ),
+            ],
+            handler=lambda url, max_chars=DEFAULT_PAGE_CHARS: read_page(url, max_chars=int(max_chars)),
+            async_handler=lambda url, max_chars=DEFAULT_PAGE_CHARS: async_read_page(url, max_chars=int(max_chars)),
         )
     )
     return registry

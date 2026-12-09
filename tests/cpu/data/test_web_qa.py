@@ -76,6 +76,7 @@ def test_a_grounded_pair_becomes_an_sft_and_grpo_row_with_its_source():
 
     assert rows == [
         {
+            "question": pair["question"],
             "prompt": [{"role": "user", "content": pair["question"]}],
             "answer": pair["answer"],
             "messages": [
@@ -96,7 +97,11 @@ def test_a_grounded_pair_becomes_an_sft_and_grpo_row_with_its_source():
 
 
 def test_a_pair_whose_evidence_is_not_in_the_passage_is_dropped():
-    invented = {"question": "Who founded Paris?", "answer": "Julius Caesar", "evidence": "Caesar founded Lutetia in 52 BC"}
+    invented = {
+        "question": "Who founded Paris?",
+        "answer": "Julius Caesar",
+        "evidence": "Caesar founded Lutetia in 52 BC",
+    }
     client = _ScriptedClient([_reply([invented])])
 
     rows, report = _build(client, [_PASSAGE], pairs_per_passage=1)

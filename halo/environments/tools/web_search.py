@@ -1,5 +1,5 @@
-"""Pluggable web search backends, auto-selected by available API key: Serper, Brave, Tavily, Keenable, then keyless
-DuckDuckGo. Each raw result is ``{"title", "url", "snippet"}``."""
+"""Pluggable web search backends, auto-selected by available API key: Serper, Brave, Tavily, Keenable, Firecrawl, then
+keyless DuckDuckGo. Each raw result is ``{"title", "url", "snippet"}``."""
 
 import asyncio
 from collections.abc import Awaitable, Callable
@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 from ddgs import DDGS
 
+from halo.data.sources.firecrawl import FIRECRAWL_API_KEY_VARIABLE, FIRECRAWL_BASE_URL
 from halo.env import env_flag, env_str
 
 _SEARCH_TIMEOUT = 15.0
@@ -168,6 +169,25 @@ _BACKENDS: dict[str, _SearchBackend] = {
                     "snippet": " ".join((r.get("snippet") or "").split())[:_KEENABLE_SNIPPET_CHARS],
                 }
                 for r in data.get("results", [])
+            ],
+        )
+    ),
+    "firecrawl": _http_backend(
+        _HttpSearchSpec(
+            method="POST",
+            url=f"{FIRECRAWL_BASE_URL}/search",
+            env_key=FIRECRAWL_API_KEY_VARIABLE,
+            build=lambda query, max_results, key: {
+                "json": {"query": query, "limit": max_results},
+                "headers": {"Authorization": f"Bearer {key}"},
+            },
+            parse=lambda data: [
+                {
+                    "title": r.get("title", ""),
+                    "url": r.get("url", ""),
+                    "snippet": " ".join((r.get("description") or "").split()),
+                }
+                for r in data.get("data", {}).get("web", [])
             ],
         )
     ),

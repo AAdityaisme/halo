@@ -1,0 +1,89 @@
+# Environmental GRPO — Qwen3-4B as a research agent on a web-QA dataset built from fresh pages
+# (scripts/before_training/build_web_qa_dataset.py). Firecrawl serves both tools: web_search and read_page, which
+# returns a result's page as clean markdown. The reward is the environment's answer grade plus an OpenRouter judge that
+# pays only for an answer the pages the agent read support, so a right guess earns less than a sourced answer.
+# Needs FIRECRAWL_API_KEY and OPENROUTER_API_KEY in the launch environment; at 64 rollouts a step and about 3 tool
+# calls an episode, a 100-step run makes about 19k Firecrawl calls and 6,400 judge calls.
+# Serve the policy for rollouts on GPU 0 (Qwen3's tool calls need the hermes parser):
+#   vllm serve Qwen/Qwen3-4B-Instruct-2507 --enable-auto-tool-choice --tool-call-parser hermes \
+#     --return-tokens-as-token-ids --weight-transfer-config '{"backend": "nccl"}'
+# Launch: CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 scripts/training/grpo/environmental.py <this config>
+# Score any OpenRouter model on the held-out rows with the same tools and reward, no GPU:
+#   python scripts/environments/inference/eval_env.py --training_config <this config> \
+#     --dataset data/web-qa/test.jsonl --prompt_field question \
+#     --base_url https://openrouter.ai/api/v1 --api_key "$OPENROUTER_API_KEY" --model qwen/qwen4-35b-a3b
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+attn_implementation: flash_attention_2
+
+# --- Environment ---
+environment_type: qa_search
+max_turns: 6
+environment_kwargs:
+  search_backend: firecrawl
+  include_page_reader: true
+  system_prompt: >-
+    You are a research assistant. Search the web, read the most relevant pages with read_page, and answer from what
+    you read. When you have the answer, reply with it alone, without tool calls: a name, number, date or short phrase.
+
+# --- Rewards ---
+rewards:
+  - source: environment
+  - source: judge
+    name: grounded
+    model: qwen/qwen4-35b-a3b   # through OpenRouter, keyed by OPENROUTER_API_KEY
+    view: digest                # every turn cut to its head, read_page results included, then the final answer whole
+    reasoning_effort: null
+    weight: 0.5
+    requirements:
+      - name: supported
+        description: >-
+          The final answer agrees with the reference answer, and a tool result in the episode (a search snippet or a
+          page the agent read) states it. 10 when both hold; 5 when it agrees but no tool result states it; 0 otherwise.
+
+# --- Ray Workers ---
+rollout_actor_budget: 64
+
+# --- vLLM Server ---
+rollout_server_configs:
+- url: "http://localhost:8000"
+  group_port: 51216
+
+# --- Rollout Generation ---
+rollout_temperature: 0.8
+rollout_max_tokens: 4096
+
+# --- Dataset ---
+dataset:
+- data/web-qa/train.jsonl
+test_size: 0.05
+prompt_field: question
+max_prompt_length: null
+
+# --- GRPO ---
+num_generations: 8
+beta: 0.0
+scale_rewards: batch
+
+# --- Training ---
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 8
+max_steps: 100
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+use_peft: false
+
+# --- Output ---
+output_dir: checkpoints/env-grpo-qwen3-4b-web-qa-firecrawl
+save_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+log_completions: true
+num_completions_to_print: 2

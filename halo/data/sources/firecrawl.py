@@ -56,7 +56,9 @@ class FirecrawlClient:
         self.credits_used = 0
 
     def search(self, query: str, *, limit: int) -> list[WebPage]:
-        reply = self._call("POST", f"{FIRECRAWL_BASE_URL}/search", {"query": query, "limit": limit, "scrapeOptions": _SCRAPE_OPTIONS})
+        reply = self._call(
+            "POST", f"{FIRECRAWL_BASE_URL}/search", {"query": query, "limit": limit, "scrapeOptions": _SCRAPE_OPTIONS}
+        )
         self.credits_used += int(reply.get("creditsUsed") or 0)
         return _pages(reply.get("data", {}).get("web", []))
 
@@ -93,7 +95,9 @@ class FirecrawlClient:
             if response.status_code == 402:
                 raise FirecrawlError("Firecrawl answered 402: the account is out of credits")
             if response.status_code not in _RETRY_STATUSES or attempt == _MAX_ATTEMPTS - 1:
-                raise FirecrawlError(f"Firecrawl {method} {url} answered {response.status_code}: {response.text[:300]}")
+                raise FirecrawlError(
+                    f"Firecrawl {method} {url} answered {response.status_code}: {response.text[:300]}"
+                )
             wait = float(response.headers.get("Retry-After") or 2.0**attempt)
             logger.warning("Firecrawl answered %d; retrying in %.0f s", response.status_code, wait)
             time.sleep(wait)

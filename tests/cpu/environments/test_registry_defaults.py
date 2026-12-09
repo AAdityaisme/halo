@@ -49,7 +49,7 @@ _REQUIRES_ANSWER = {"code_contests", "codeforces", "exam_qa", "qa_search", "reac
 _SEARCH_ENV_KWARGS = {"exam_qa": {"open_book": True}, "native_combined": {}, "qa_search": {}, "react_search": {}}
 
 # A boolean a registry factory reads before any constructor, so no class signature declares it.
-_FACTORY_BOOL_KNOBS = {"qa_search": {"include_python_tools"}}
+_FACTORY_BOOL_KNOBS = {"qa_search": {"include_python_tools", "include_page_reader"}}
 
 
 def _base_default_max_turns() -> int:

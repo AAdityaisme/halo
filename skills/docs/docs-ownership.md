@@ -155,6 +155,7 @@ changes.
 | `halo/data/collators/factory.py`, `halo/data/collators/collator_rules.py` | `agent-docs/data/collators.md` |
 | `halo/data/tree_layout.py`, `halo/data/pipeline/tree_rows.py`, `halo/data/collators/tree_packing.py`, `halo/models/attention/{tree_plan,tree,tree_sparse}.py` | `agent-docs/optimization/tree-packing.md`, `agent-docs/reference/configuration-reference.md`; GLM-5 Next's in `agent-docs/models/glm5-next.md` (Tree packing) |
 | `halo/data/turn_markers.py`, `halo/data/completion_spans.py`, `halo/data/vlm_render.py` | `agent-docs/data/collators.md`, `agent-docs/data/dataset-preparation.md` |
+| `halo/data/web_qa.py`, `halo/data/sources/firecrawl.py`, `scripts/before_training/build_web_qa_dataset.py` | `agent-docs/data/web-qa.md` |
 | `halo/data/` | `agent-docs/data/{dataset-formats,dataset-preparation,filesystem-handling}.md`, `agent-docs/parallelism/data-loading.md` |
 | `halo/data/sources/s3_client.py`, `halo/data/sources/s3_dataset_store.py`, `halo/data/sources/dataset_cache.py`, `halo/data/sources/paths.py`, `halo/data/sources/s3_commands.py`, `scripts/before_training/s3.py` | `agent-docs/data/s3-utilities.md` |
 | `halo/data/preprocessed/`, `scripts/before_training/prepare_dataset.py` | `agent-docs/data/dataset-preparation.md`, `agent-docs/parallelism/data-loading.md` |
@@ -222,6 +223,7 @@ changes.
 | `halo/environments/rollouts/engine_wire.py`, `halo/environments/episodes/candidate_logprobs.py` | `agent-docs/infrastructure/rollout-servers.md`, `agent-docs/training-methods/async-grpo/{episodes,reasoning}.md` |
 | `halo/environments/rollout_config.py` | `agent-docs/reference/architecture.md`, `agent-docs/reference/configuration-reference.md`, `agent-docs/training-methods/async-grpo/evaluation.md`, `agent-docs/training-methods/async-grpo/reasoning.md` |
 | `halo/environments/rollouts/eval_runner.py` | `agent-docs/training-methods/async-grpo/evaluation.md`, `agent-docs/reference/scripts-reference.md` |
+| `halo/environments/tools/web_pages.py` | `agent-docs/training-methods/async-grpo/environments/tasks/qa-benchmarks.md` |
 | `halo/environments/tools/notes.py` | `agent-docs/training-methods/async-grpo/environments/tasks/code-contests/tools.md`, `agent-docs/training-methods/async-grpo/environments/tasks/code-contests/README.md` |
 | `jinja-templates/qwen3/qwen3.6-reasoning-effort.jinja` | `agent-docs/models/qwen3_5.md`, `agent-docs/training-methods/async-grpo/{reasoning,episodes}.md` |
 | `jinja-templates/qwen3/qwen3.5-reasoning-effort.jinja`, `jinja-templates/qwen3/qwen3.8-reasoning-effort.jinja` | `agent-docs/models/qwen3_5.md`, `agent-docs/training-methods/async-grpo/reasoning.md` |

@@ -7,7 +7,7 @@ Two registry names cover question answering with rule-based rewards (`halo/envir
 | `qa_search` | Factual QA with web search (SimpleQA, GAIA, TriviaQA, PopQA) | A factory preset over `NativeToolUseEnvironment`: search tools, a research-assistant prompt, a required `answer` column |
 | `exam_qa` | Multiple-choice or open-ended exams (MMLU-Pro, GPQA, MMLU, ARC) | `ExamQAEnvironment`, closed-book by default |
 
-Shipped recipe: `examples/grpo/environmental/qwen3_5/vllm/qwen3.6-35b-a3b-exam-qa-full-ep4.yaml`.
+Shipped recipes: `examples/grpo/environmental/qwen3_5/vllm/qwen3.6-35b-a3b-exam-qa-full-ep4.yaml`, and `examples/grpo/environmental/web_qa/qwen3-4b-web-qa-firecrawl.yaml` on a dataset built from fresh pages ([Web QA from Firecrawl](../../../../data/web-qa.md)).
 
 ## Configuration
 
@@ -21,16 +21,18 @@ environment_kwargs:
 
 | Knob | Default | Effect |
 |---|---|---|
-| `search_backend` | auto | `serper`, `brave`, `tavily`, `keenable`, `duckduckgo`; auto picks by which API key is set, keyless DuckDuckGo last. Validated at construction |
+| `search_backend` | auto | `serper`, `brave`, `tavily`, `keenable`, `firecrawl`, `duckduckgo`; auto picks by which API key is set, keyless DuckDuckGo last. Validated at construction |
 | `include_python_tools` | `false` | `qa_search` only: adds the `python` REPL, in-process and restricted unless `HALO_SANDBOX_REPL=1` sends it to the selected [sandbox backend](../sandbox.md#choosing-a-backend) |
+| `include_page_reader` | `false` | `qa_search` only: adds `read_page`, which reads `FIRECRAWL_API_KEY` at each call: without it every call fails |
 | `open_book` | `false` | `exam_qa` only: registers the search tool. Setting `search_backend` or a tool reward knob (`tool_success_reward`, `tool_error_penalty`, `tool_reward_cap`) closed-book raises |
 | `system_prompt` | class prompt | Replaces the built-in instructions |
 
-A sixth backend, `mock`, returns fabricated snippets and is refused unless `HALO_ALLOW_MOCK_SEARCH=1`. Its results earn `tool_success_reward`, so training on it teaches the policy that invented evidence works.
+A seventh backend, `mock`, returns fabricated snippets and is refused unless `HALO_ALLOW_MOCK_SEARCH=1`. Its results earn `tool_success_reward`, so training on it teaches the policy that invented evidence works.
 
 ## Tools
 
 - `web_search` takes a query and an optional `max_results` (5) and returns titles, snippets and URLs. It is always on `qa_search`, and on `exam_qa` under `open_book`.
+- `read_page` takes a `url` and an optional `max_chars` (6,000, at most 20,000) and returns the page's main content as markdown, scraped by Firecrawl and cut at `max_chars`. A Firecrawl fault is a failed call. It is on `qa_search` under `include_page_reader`.
 - `python` is on `qa_search` under `include_python_tools`.
 
 ## Reward

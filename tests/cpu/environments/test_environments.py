@@ -1463,7 +1463,7 @@ def test_keenable_reads_its_page_text_from_snippet_on_one_line_capped(keenable_h
 
 def test_keenable_is_auto_selected_by_its_key_after_the_other_keyed_backends(monkeypatch):
     """A run with no key stays on DuckDuckGo, and one that also sets an earlier backend's key keeps that backend."""
-    for var in ("SERPER_API_KEY", "BRAVE_API_KEY", "TAVILY_API_KEY", "KEENABLE_API_KEY"):
+    for var in ("SERPER_API_KEY", "BRAVE_API_KEY", "TAVILY_API_KEY", "KEENABLE_API_KEY", "FIRECRAWL_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     assert ws._resolve_backend(None)[0] == "duckduckgo"
     monkeypatch.setenv("KEENABLE_API_KEY", "kn-test")

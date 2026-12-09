@@ -34,7 +34,11 @@ _PAIR_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {"question": {"type": "string"}, "answer": {"type": "string"}, "evidence": {"type": "string"}},
+                "properties": {
+                    "question": {"type": "string"},
+                    "answer": {"type": "string"},
+                    "evidence": {"type": "string"},
+                },
                 "required": ["question", "answer", "evidence"],
                 "additionalProperties": False,
             },
@@ -93,6 +97,7 @@ def split_passages(pages: Iterable[WebPage], *, max_chars: int, min_chars: int) 
 
 def _row(passage: Passage, question: str, answer: str, evidence: str) -> dict[str, Any]:
     return {
+        "question": question,
         "prompt": [{"role": "user", "content": question}],
         "answer": answer,
         "messages": [{"role": "user", "content": question}, {"role": "assistant", "content": answer}],
@@ -111,7 +116,10 @@ def _request(model: str, passage: Passage, pairs_per_passage: int) -> dict[str, 
     return {
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}],
-        "response_format": {"type": "json_schema", "json_schema": {"name": "qa_pairs", "strict": True, "schema": _PAIR_SCHEMA}},
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "qa_pairs", "strict": True, "schema": _PAIR_SCHEMA},
+        },
         "temperature": 0.3,
     }
 

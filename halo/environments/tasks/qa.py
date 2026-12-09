@@ -10,7 +10,7 @@ from halo.environments.episodes.episode_scoring import EpisodeGrade
 from halo.environments.episodes.messages import Trajectory
 from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
 from halo.environments.tools.definitions import NativeToolRegistry
-from halo.environments.tools.toolsets import build_python_tools, build_search_tools
+from halo.environments.tools.toolsets import build_page_tools, build_python_tools, build_search_tools
 from halo.rewards.graders.matching import is_correct_answer
 
 # MMLU-Pro tops out at 10 options. ``ExamQAEnvironment``'s system prompt is built from this range, so the instruction
@@ -84,14 +84,18 @@ def multiple_choice_match(predicted: str, expected: str) -> bool:
 def build_qa_search_environment(
     search_backend: str | None = None,
     include_python_tools: bool = False,
+    include_page_reader: bool = False,
     system_prompt: str | None = None,
     **kwargs,
 ) -> NativeToolUseEnvironment:
-    """A factual-QA-with-search environment (SimpleQA/GAIA/TriviaQA/PopQA)."""
-    require_bool("qa_search", include_python_tools=include_python_tools)
+    """A factual-QA-with-search environment (SimpleQA/GAIA/TriviaQA/PopQA); ``include_page_reader`` adds Firecrawl's
+    ``read_page`` beside the search."""
+    require_bool("qa_search", include_python_tools=include_python_tools, include_page_reader=include_page_reader)
     registry = build_search_tools(backend=search_backend)
     if include_python_tools:
         registry.merge(build_python_tools())
+    if include_page_reader:
+        registry.merge(build_page_tools())
 
     # A kwargs default: the registry forwards the whole env_config, so a keyword would make an explicit
     # ``requires_answer`` a TypeError. Required because the parent otherwise grades merely completing 1.
