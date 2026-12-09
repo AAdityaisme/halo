@@ -1,0 +1,55 @@
+# SFT: Qwen3-4B on rejection-sampled research traces. A large open model on Token Factory runs the web_research
+# environment through eval_env.py; build_research_sft.py keeps the episodes that answered from a page they read, cited
+# nothing invented and tripped no White Circle policy. Warm start for examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml, or the fallback
+# result when no GRPO run lands. One H100 (examples/grpo/environmental/web_research/run.sh sft-modal runs it on Modal).
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset ---
+dataset:
+- data/web-research/sft.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.05
+seed: 7
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+num_train_epochs: 2.0
+gradient_accumulation_steps: 8
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence Length ---
+max_length: 16384
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-qwen3-4b-web-research
+eval_strategy: epoch
+save_strategy: epoch
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true

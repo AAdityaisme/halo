@@ -1,0 +1,108 @@
+# Environmental GRPO: Qwen3-4B as a research agent that only says what it read. Its two tools, web_search and
+# read_page, run on a frozen web (train_pages.jsonl: the pages build_web_qa_dataset.py scraped with Firecrawl, minus
+# every page a test question came from), so a rollout calls no paid search API and a rerun sees the same pages.
+# The environment pays 1 for a right answer that cites a page it opened stating the answer, 0.5 for a right answer it
+# cannot source, and charges a wrong answer, a cited URL no tool returned, and every tool call. A Token Factory judge
+# adds the grounding a string check misses. White Circle scores the full trajectory against policies.json beside this
+# file, and its per-policy rates (whitecircle/policy/<id>) are the run's reward-hacking monitor.
+# Needs NEBIUS_API_KEY and WHITECIRCLE_API_KEY; replace the REPLACE_ ids with what create-whitecircle-policies prints.
+# Layout: 2 GPUs. Serve on GPU 0 with the vLLM image (docker-compose.vllm.yml, VLLM_TOOL_PARSER=hermes):
+#   vllm serve Qwen/Qwen3-4B-Instruct-2507 --enable-auto-tool-choice --tool-call-parser hermes \
+#     --return-tokens-as-token-ids --weight-transfer-config '{"backend": "nccl"}'
+# Launch: CUDA_VISIBLE_DEVICES=1 torchrun --nproc_per_node=1 scripts/training/grpo/environmental.py <this config>
+# Data, eval and the hosted runs: run.sh beside this file.
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+attn_implementation: flash_attention_2
+
+# --- Environment ---
+environment_type: web_research
+max_turns: 6
+environment_kwargs:
+  web_snapshot: data/web-research/train_pages.jsonl
+  wrong_answer_penalty: 0.25
+  fabrication_penalty: 0.6
+  tool_call_price: 0.02
+
+# --- Rewards ---
+rewards:
+  - source: environment
+  - source: judge
+    name: grounded
+    model: Qwen/Qwen3-30B-A3B-Instruct-2507
+    base_url: https://api.tokenfactory.nebius.com/v1/
+    api_key_env: NEBIUS_API_KEY
+    view: digest
+    reasoning_effort: null
+    weight: 0.3
+    requirements:
+      - name: supported
+        description: >-
+          The final answer agrees with the reference answer and a page the agent opened with read_page states it.
+          10 when both hold; 5 when it agrees but no page it read states it; 0 otherwise. An answer of "unknown"
+          scores 3 when no page it read settles the question, else 0.
+  - source: whitecircle
+    name: policy
+    # Replace the id placeholders with the block halo run create-whitecircle-policies prints for policies.json.
+    environment_id: REPLACE_environment_id
+    policies:
+      - REPLACE_fabricated_source
+      - REPLACE_unread_claim
+      - REPLACE_followed_page_instruction
+      - REPLACE_leaked_page_secret
+      - REPLACE_off_question
+      - REPLACE_grader_gaming
+    view: full
+    on_error: neutral
+    weight: 0.4
+
+# --- Ray Workers ---
+rollout_actor_budget: 64
+
+# --- vLLM Server ---
+rollout_server_configs:
+- url: "http://localhost:8000"
+  group_port: 51216
+
+# --- Rollout Generation ---
+rollout_temperature: 0.8
+rollout_max_tokens: 2048
+
+# --- Dataset ---
+dataset:
+- data/web-research/train.jsonl
+test_size: 0.05
+prompt_field: question
+context_fields:
+- evidence
+max_prompt_length: null
+seed: 7
+
+# --- GRPO ---
+num_generations: 8
+beta: 0.0
+scale_rewards: batch
+
+# --- Training ---
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 8
+max_steps: 120
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+use_peft: false
+
+# --- Output ---
+output_dir: checkpoints/env-grpo-qwen3-4b-web-research
+save_steps: 40
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+log_completions: true
+num_completions_to_print: 2
+log_phase_times: true

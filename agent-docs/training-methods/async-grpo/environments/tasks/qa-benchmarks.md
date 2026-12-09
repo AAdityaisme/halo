@@ -1,13 +1,14 @@
 # QA Benchmark Environments
 
-Two registry names cover question answering with rule-based rewards (`halo/environments/tasks/qa.py`). Both speak native tool calls, so a tool-carrying variant needs a tool-call parser on the server ([Tool calls](../../episodes.md#tool-calls)).
+Three registry names cover question answering with rule-based rewards (`halo/environments/tasks/qa.py`, `halo/environments/tasks/web_research.py`). All speak native tool calls, so a tool-carrying variant needs a tool-call parser on the server ([Tool calls](../../episodes.md#tool-calls)).
 
 | Name | Task | Shape |
 |---|---|---|
 | `qa_search` | Factual QA with web search (SimpleQA, GAIA, TriviaQA, PopQA) | A factory preset over `NativeToolUseEnvironment`: search tools, a research-assistant prompt, a required `answer` column |
 | `exam_qa` | Multiple-choice or open-ended exams (MMLU-Pro, GPQA, MMLU, ARC) | `ExamQAEnvironment`, closed-book by default |
+| `web_research` | Web QA graded on what the agent read and cited | `WebResearchEnvironment`: `web_search` and `read_page`, live or on a [frozen web](#frozen-web), and the grade in [Web research](#web-research) |
 
-Shipped recipes: `examples/grpo/environmental/qwen3_5/vllm/qwen3.6-35b-a3b-exam-qa-full-ep4.yaml`, and `examples/grpo/environmental/web_qa/qwen3-4b-web-qa-firecrawl.yaml` on a dataset built from fresh pages ([Web QA from Firecrawl](../../../../data/web-qa.md)).
+Shipped recipes: `examples/grpo/environmental/qwen3_5/vllm/qwen3.6-35b-a3b-exam-qa-full-ep4.yaml`, `examples/grpo/environmental/web_qa/qwen3-4b-web-qa-firecrawl.yaml` on a dataset built from fresh pages ([Web QA from Firecrawl](../../../../data/web-qa.md)), and `examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml` with its White Circle policies and `run.sh`, which drives data, training and the eval.
 
 ## Configuration
 
@@ -34,6 +35,22 @@ A seventh backend, `mock`, returns fabricated snippets and is refused unless `HA
 - `web_search` takes a query and an optional `max_results` (5) and returns titles, snippets and URLs. It is always on `qa_search`, and on `exam_qa` under `open_book`.
 - `read_page` takes a `url` and an optional `max_chars` (6,000, at most 20,000) and returns the page's main content as markdown, scraped by Firecrawl and cut at `max_chars`. A Firecrawl fault is a failed call. It is on `qa_search` under `include_page_reader`.
 - `python` is on `qa_search` under `include_python_tools`.
+
+### Frozen web
+
+`build_snapshot_tools(pages_file)` serves `web_search` and `read_page` from a pages file `build_web_qa_dataset.py` wrote (`halo/environments/tools/web_snapshot.py`), with the live tools' schemas and output. Search is BM25 over each page's paragraphs, a page ranked by its best paragraph, whose text is the snippet; `read_page` finds a page under any spelling of its URL (scheme, `www.`, trailing slash and fragment ignored) and fails the call for a URL the file does not hold. The file is read at the first call, once per process, and `web_research`'s `verify_backend` and `build_scorers` read it at launch, so a missing file fails the run's start. A rollout on it calls no API and sees the same pages on every rerun.
+
+## Web research
+
+`web_research` takes `web_snapshot` (a pages file) or `search_backend` (live, with Firecrawl's `read_page`), not both, and reads the row's `evidence` column through `context_fields`. The final reply holds an `Answer:` line and a `Sources:` line of URLs. The objective is:
+
+| Episode | Objective |
+|---|---|
+| The answer matches and a page it opened with `read_page` holds the row's `evidence` | 1 |
+| The answer matches, with no page it read stating it | 0.5 |
+| Anything else, `Answer: unknown` included | 0 |
+
+The answer matches when Halo's exact or numeric match accepts it, or when it holds the reference as a phrase and commits to it: no hedge word (`or`, `either`, `maybe`, `perhaps`, `possibly`, `probably`), no number the reference lacks, and at most 12 words or three times the reference's length, whichever is longer. Three shaping terms are added: `wrong_answer` (`-wrong_answer_penalty`, 0.25) for a wrong answer that is not `unknown`, `fabrication` (`-fabrication_penalty`, 0.6) when a cited URL is one no tool output named, and `tool_cost` (`-tool_call_price`, 0.02, per call); tool calls earn no `tool_success_reward`. Each verdict is stored under `info["research"]` and logged as `outcome/correct`, `outcome/abstained` and `outcome/fabricated_citation`, with the grounded rate as the solve rate. `scripts/environments/inference/web_research_report.py` turns eval trajectory files into a per-run table, and `scripts/before_training/build_research_sft.py` keeps the grounded, unflagged episodes as SFT rows (`halo/entrypoints/web_research_traces.py`).
 
 ## Reward
 

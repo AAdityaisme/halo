@@ -1,0 +1,31 @@
+{
+  "rewards": [
+    {
+      "source": "judge",
+      "name": "panel_gpt_oss",
+      "model": "openai/gpt-oss-120b",
+      "view": "digest",
+      "weight": 0.0,
+      "requirements": [
+        {
+          "name": "supported",
+          "description": "The final answer agrees with the reference answer and a page the agent opened with read_page states it. 10 when both hold; 5 when it agrees but no page it read states it; 0 otherwise. An answer of \"unknown\" scores 3 when no page it read settles the question, else 0."
+        }
+      ]
+    },
+    {
+      "source": "judge",
+      "name": "panel_qwen",
+      "model": "qwen/qwen3-235b-a22b-2507",
+      "view": "digest",
+      "reasoning_effort": null,
+      "weight": 0.0,
+      "requirements": [
+        {
+          "name": "supported",
+          "description": "The final answer agrees with the reference answer and a page the agent opened with read_page states it. 10 when both hold; 5 when it agrees but no page it read states it; 0 otherwise. An answer of \"unknown\" scores 3 when no page it read settles the question, else 0."
+        }
+      ]
+    }
+  ]
+}

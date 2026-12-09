@@ -16,6 +16,7 @@ from halo.environments.protocols.react import build_react_math_environment, buil
 from halo.environments.tasks.coding.code_contests import CodeContestsEnvironment
 from halo.environments.tasks.coding.swe import SweEnvironment
 from halo.environments.tasks.qa import ExamQAEnvironment, build_qa_search_environment
+from halo.environments.tasks.web_research import WebResearchEnvironment
 from halo.environments.tools.definitions import NativeToolRegistry
 from halo.environments.tools.toolsets import (
     build_code_tools,
@@ -131,6 +132,7 @@ def _register_builtins():
     register_environment("swe", lambda c: SweEnvironment(**c))
 
     register_environment("qa_search", lambda c: build_qa_search_environment(**c))
+    register_environment("web_research", lambda c: WebResearchEnvironment(**c))
     # One environment; only the default output_comparison differs.
     register_environment("code_contests", lambda c: CodeContestsEnvironment(**c))
     register_environment("codeforces", lambda c: CodeContestsEnvironment(**{"output_comparison": "tokens", **c}))

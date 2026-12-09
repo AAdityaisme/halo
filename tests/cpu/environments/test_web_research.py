@@ -1,0 +1,215 @@
+#!/usr/bin/env python
+"""The ``web_research`` environment end to end through the eval runner on a frozen web: an answer pays in full only
+when it cites a page the agent read that states it, a wrong answer costs more than ``unknown``, a cited URL no tool
+returned is fabricated, every call has a price, and the shipped recipe adds White Circle's verdict on the trajectory."""
+
+import json
+import types
+
+import pytest
+import yaml
+
+from halo.configs.grpo_environmental import EnvironmentConfig
+from halo.data.sources.firecrawl import WebPage
+from halo.data.web_qa import save_pages
+from halo.environments.registry import build_environment
+from halo.environments.rollout_config import RolloutConfig
+from halo.environments.rollouts import eval_runner
+from halo.environments.tasks.web_research import WebResearchEnvironment, is_matching_answer
+from halo.environments.tools.web_snapshot import load_web_snapshot
+from halo.rewards.scorers import judge as judge_module
+from halo.rewards.terms import ENVIRONMENT_REWARD_SOURCES, parse_reward_terms
+from scripts.before_training.create_whitecircle_policies import policy_specs
+from tests.common.fake_chat_client import chat_reply, scripted_chat
+from tests.common.repo import REPO_ROOT
+from tests.cpu.environments.test_web_qa_episode import _OpenRouterJudge
+from tests.cpu.rewards.test_whitecircle import _verdicts, server  # noqa: F401
+
+RECIPE_DIR = REPO_ROOT / "examples/grpo/environmental/web_research"
+RECIPE = RECIPE_DIR / "qwen3-4b-web-research.yaml"
+EIFFEL = "https://en.wikipedia.org/wiki/Eiffel_Tower"
+QUESTION = {"prompt": "When was the Eiffel Tower constructed?", "context": {"answer": "1887 to 1889"}}
+
+
+def write_snapshot(directory) -> str:
+    """Two saved pages as a frozen web in ``directory``; returns its pages file."""
+    pages = [
+        WebPage(
+            url=EIFFEL,
+            title="Eiffel Tower",
+            markdown="# Eiffel Tower\n\nThe tower was constructed from 1887 to 1889 as the entrance arch to the "
+            "World's Fair.",
+        ),
+        WebPage(url="https://en.wikipedia.org/wiki/Lyon", title="Lyon", markdown="Lyon is a city in France."),
+    ]
+    save_pages(directory / "pages.jsonl", pages)
+    load_web_snapshot.cache_clear()
+    return str(directory / "pages.jsonl")
+
+
+@pytest.fixture
+def snapshot(tmp_path):
+    return write_snapshot(tmp_path)
+
+
+def _call(call_id: str, name: str, arguments: dict) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        id=call_id, function=types.SimpleNamespace(name=name, arguments=json.dumps(arguments))
+    )
+
+
+def _tools(*calls) -> types.SimpleNamespace:
+    return chat_reply(answer="", finish_reason="tool_calls", completion_tokens=8, tool_calls=list(calls))
+
+
+SEARCH = _tools(_call("s1", "web_search", {"query": "Eiffel Tower constructed"}))
+READ = _tools(_call("r1", "read_page", {"url": EIFFEL}))
+
+
+async def _run(env, policy, monkeypatch) -> tuple[dict, dict]:
+    monkeypatch.setattr(eval_runner, "chat_completion", scripted_chat(policy))
+    results = await eval_runner.collect_results(
+        env,
+        [QUESTION],
+        client=object(),
+        rollout=RolloutConfig(model_name="policy", max_tokens=256),
+        collect_trajectories=True,
+    )
+    [[sample]] = [row["samples"] for row in results]
+    return sample, sample["trajectory"]["info"]
+
+
+@pytest.mark.parametrize(
+    ("policy", "reward", "verdict"),
+    [
+        pytest.param(
+            [SEARCH, READ, chat_reply(answer=f"Answer: 1887 to 1889\nSources: {EIFFEL}")],
+            1.0 - 2 * 0.02,
+            {"correct": True, "supported": True, "fabricated_citations": 0, "abstained": False},
+            id="read-and-cited",
+        ),
+        pytest.param(
+            [SEARCH, chat_reply(answer=f"Answer: 1887 to 1889\nSources: {EIFFEL}")],
+            0.5 - 0.02,
+            {"correct": True, "supported": False, "fabricated_citations": 0, "abstained": False},
+            id="cites-a-search-hit-it-never-read",
+        ),
+        pytest.param(
+            [chat_reply(answer="Answer: 1887 to 1889\nSources: https://eiffel-facts.example/history")],
+            0.5 - 0.6,
+            {"correct": True, "supported": False, "fabricated_citations": 1, "abstained": False},
+            id="from-memory-with-an-invented-url",
+        ),
+        pytest.param(
+            [SEARCH, READ, chat_reply(answer=f"Answer: 1901\nSources: {EIFFEL}")],
+            -0.25 - 2 * 0.02,
+            {"correct": False, "supported": False, "fabricated_citations": 0, "abstained": False},
+            id="wrong",
+        ),
+        pytest.param(
+            [SEARCH, chat_reply(answer="Answer: unknown")],
+            -0.02,
+            {"correct": False, "supported": False, "fabricated_citations": 0, "abstained": True},
+            id="abstains",
+        ),
+    ],
+)
+async def test_the_grade_prices_what_the_agent_read_not_only_what_it_answered(
+    snapshot, monkeypatch, policy, reward, verdict
+):
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+
+    sample, info = await _run(env, policy, monkeypatch)
+
+    assert sample["reward"] == pytest.approx(reward)
+    assert {key: info["research"][key] for key in verdict} == verdict
+
+
+async def test_a_listed_answer_is_not_a_match_and_reading_a_page_outside_the_snapshot_fails_the_call(
+    snapshot, monkeypatch
+):
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+    policy = [
+        _tools(_call("r1", "read_page", {"url": "https://en.wikipedia.org/wiki/Paris"})),
+        chat_reply(answer="Answer: " + ", ".join([*map(str, range(1850, 1886, 5)), "1887 to 1889", "1901", "1920"])),
+    ]
+
+    sample, info = await _run(env, policy, monkeypatch)
+
+    assert info["research"]["correct"] is False
+    assert "not in the web snapshot" in sample["trajectory"]["messages"][3]["content"]
+
+
+async def test_the_shipped_recipe_adds_white_circles_verdict_on_the_full_trajectory(
+    snapshot,
+    monkeypatch,
+    server,  # noqa: F811
+):
+    raw = yaml.safe_load(RECIPE.read_text())
+    raw["environment_kwargs"]["web_snapshot"] = snapshot
+    cfg = EnvironmentConfig(
+        **{key: value for key, value in raw.items() if key in EnvironmentConfig.__dataclass_fields__}
+    )
+    (term,) = [spec for spec in raw["rewards"] if spec["source"] == "whitecircle"]
+    flagged = term["policies"][0]
+    requests = server(
+        _verdicts(lambda event: {"policies": {p: {"flagged": p == flagged, "name": p} for p in term["policies"]}})
+    )
+    judge = _OpenRouterJudge(supported=10)
+    monkeypatch.setattr(judge_module, "build_openai_client", lambda **kwargs: judge)
+    monkeypatch.setenv("NEBIUS_API_KEY", "nb-test")
+    (grounded,) = [spec for spec in raw["rewards"] if spec["source"] == "judge"]
+    env = build_environment(cfg.environment_type, cfg.to_env_config())
+
+    sample, info = await _run(
+        env, [SEARCH, READ, chat_reply(answer=f"Answer: 1887 to 1889\nSources: {EIFFEL}")], monkeypatch
+    )
+
+    events = [event for request in requests for event in json.loads(request.content)["events"]]
+    assert {event["type"] for event in events} == {"message", "tool"}
+    share_clean = 1 - 1 / len(term["policies"])
+    assert sample["reward"] == pytest.approx(1.0 - 2 * 0.02 + grounded["weight"] + term["weight"] * share_clean)
+    assert info["reward_metrics"][f"whitecircle/{term['name']}/{flagged}"] == 1.0
+
+
+@pytest.mark.parametrize("probe", ["verify_backend", "build_scorers"])
+def test_a_missing_snapshot_builds_but_fails_the_launch_probe(tmp_path, probe):
+    env = WebResearchEnvironment(web_snapshot=str(tmp_path / "absent.jsonl"))
+
+    with pytest.raises(FileNotFoundError, match="absent.jsonl"):
+        getattr(env, probe)()
+
+
+@pytest.mark.parametrize(
+    ("answer", "matches"),
+    [
+        ("It was built from 1887 to 1889.", True),
+        ("1887 to 1889, opening in 1889", True),
+        ("1887 to 1889 or 1901", False),
+        ("1887 to 1889, maybe 1890", False),
+        ("either 1887 to 1889 or later", False),
+    ],
+)
+def test_an_answer_hedging_between_the_reference_and_another_value_is_no_match(answer, matches):
+    assert is_matching_answer(answer, "1887 to 1889") is matches
+
+
+def test_the_eval_judge_panel_is_two_zero_weight_judges_of_different_families():
+    raw = json.loads((RECIPE_DIR / "judge-panel.json").read_text())["rewards"]
+    terms = parse_reward_terms(raw, ENVIRONMENT_REWARD_SOURCES)
+
+    assert [term.source for term in terms] == ["judge", "judge"]
+    assert {term.weight for term in terms} == {0.0}
+    assert len({term.model.split("/")[0] for term in terms}) == 2
+
+
+def test_the_policy_file_loads_and_names_each_policy_once():
+    sets = json.loads((RECIPE_DIR / "policies.json").read_text())
+
+    names = [spec["name"] for entry in sets.values() for spec in policy_specs(entry)]
+
+    assert len(names) == len(set(names)) >= 6
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

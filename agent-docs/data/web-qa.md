@@ -14,18 +14,23 @@ FIRECRAWL_API_KEY=fc-... OPENROUTER_API_KEY=sk-or-... python scripts/before_trai
 | Flag | Default | Effect |
 |---|---|---|
 | `--search`, `--url`, `--crawl` | none | Repeatable. A query takes its top `--search_limit` (5) results, a URL is scraped, a crawl follows links from its root up to `--crawl_limit` (20) pages, kept to `--include_paths` regexes when given |
+| `--queries_file` | none | More queries, one a line; blank lines and lines starting with `#` are skipped |
+| `--tbs` | none | Search time filter passed to Firecrawl (`qdr:w` the past week, `qdr:m` the past month) |
+| `--max_firecrawl_credits` | 500 | No Firecrawl request starts once the credits Firecrawl reports reach it |
+| `--exclude_pages` | none | Repeatable `pages.jsonl`: its pages are dropped by URL, so the new set shares no page with it (fresh eval items) |
 | `--pages` | none | Reads an earlier run's `pages.jsonl` instead of calling Firecrawl |
 | `--model` | required | The model that writes the pairs |
-| `--base_url`, `--api_key_env` | OpenRouter, `OPENROUTER_API_KEY` | Any OpenAI-compatible endpoint; a host other than OpenRouter's or OpenAI's names its key variable. A missing key stops the run before any request |
+| `--base_url`, `--api_key_env` | OpenRouter, `OPENROUTER_API_KEY` | Any OpenAI-compatible endpoint; Nebius Token Factory reads `NEBIUS_API_KEY`, and another host names its key variable. A missing key stops the run before any request |
 | `--pairs_per_passage` | 3 | Pairs asked of each passage |
 | `--passage_chars`, `--min_passage_chars` | 3,000, 300 | A passage packs whole paragraphs up to the cap; a shorter passage (navigation, footers) is dropped |
-| `--max_cost_usd` | 1.0 | No request starts once the spend OpenRouter reports reaches it |
+| `--max_cost_usd` | 1.0 | No request starts once the spend reaches it |
+| `--usd_per_million_tokens` | none | Prompt and completion prices that count the spend on a host reporting no cost; required on any host but OpenRouter, whose replies carry it |
 | `--max_concurrency` | 8 | Requests in flight |
 | `--test_size`, `--seed` | 0.1, 0 | Share of rows held out, by whole source page, so no test answer sits on a page training read |
 
 ## Output
 
-`--output_dir` holds `pages.jsonl` (every fetched page), `train.jsonl`, `test.jsonl` and `report.json` (Firecrawl credits, pages, passages, requests, kept and dropped pairs, tokens and cost). The script exits 1 when no row was kept. A row carries:
+`--output_dir` holds `pages.jsonl` (every fetched page), `train_pages.jsonl` (every page no test row came from: the [frozen web](../training-methods/async-grpo/environments/tasks/qa-benchmarks.md#frozen-web) to train on), `train.jsonl`, `test.jsonl` and `report.json` (Firecrawl credits, pages, passages, requests, kept and dropped pairs, tokens and cost). The script exits 1 when no row was kept. A row carries:
 
 | Column | Holds |
 |---|---|

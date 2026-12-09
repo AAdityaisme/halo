@@ -1,0 +1,63 @@
+# Searches for the training and held-out pages (run.sh data, past year). One a line; the answers live in
+# documentation, release notes and changelogs that move faster than a model's training data.
+Python 3.14 release notes what's new
+Python 3.13 free-threaded build documentation
+uv package manager changelog
+ruff linter release notes new rules
+pydantic v2 migration guide changes
+FastAPI release notes
+Django 6.0 release notes
+Flask 3.1 changelog
+NumPy 2.3 release notes
+pandas 3.0 what's new
+polars release notes
+DuckDB release announcement
+PostgreSQL 18 release notes
+SQLite release history
+Redis 8 release notes
+Kubernetes 1.34 release notes
+Docker Engine release notes
+Terraform 1.13 changelog
+Node.js 24 release notes
+Deno 2 release notes
+Bun runtime release blog
+TypeScript 5.9 release notes
+React 19.2 release blog
+Next.js 16 release blog
+Vite 7 announcement
+Tailwind CSS v4.1 release notes
+Svelte 5 changelog
+Rust 1.90 release announcement
+Go 1.25 release notes
+Kotlin 2.2 what's new
+Swift 6.2 release notes
+Java 25 JDK release notes
+PyTorch 2.9 release notes
+Hugging Face transformers release notes
+vLLM release notes
+llama.cpp release changelog
+Ollama release notes
+TRL library release notes
+Ray release notes
+scikit-learn 1.7 release highlights
+JAX release notes
+OpenTelemetry Python release notes
+Grafana 12 what's new
+Prometheus 3 release notes
+nginx changelog
+curl release changelog
+Git 2.51 release notes
+GitHub Actions changelog
+VS Code release notes
+Neovim 0.11 news
+Firefox release notes
+Chrome developer release notes
+Android 16 developer behavior changes
+iOS 26 developer release notes
+WebAssembly component model specification status
+HTTP/3 support in nginx documentation
+OpenSSL 3.5 release notes
+Let's Encrypt certificate lifetime changes
+Linux kernel 6.17 release notes
+Ubuntu 25.10 release notes
+Debian 13 trixie release notes

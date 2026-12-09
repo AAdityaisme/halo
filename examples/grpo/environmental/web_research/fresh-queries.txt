@@ -1,0 +1,22 @@
+# Searches for the fresh items (run.sh fresh, past week by default): the same kinds of pages, published after the
+# training data and the base model's cutoff. The judges can rerun the step for items nobody has seen.
+Python release this week
+security advisory release this week open source
+new version released changelog
+release notes published this week developer tool
+Kubernetes patch release
+PyTorch nightly release notes
+Hugging Face library new release
+vLLM new release
+Node.js security release
+Rust point release announcement
+Go minor release notes
+PostgreSQL minor release
+Docker Desktop release notes
+VS Code update notes
+Chrome stable channel update
+Firefox new version release notes
+GitHub changelog new feature
+npm package major release announcement
+Linux kernel stable release
+CVE advisory patched version
