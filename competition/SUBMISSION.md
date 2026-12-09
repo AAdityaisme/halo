@@ -5,38 +5,47 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-hf
+- Model: Qwen/Qwen3-4B-Instruct-2507
+- Best-use tracks: white-circle, nebius, openrouter, firecrawl, modal, lovable
+- Team lead: TODO @github-handle
+- Branch of the public fork that holds the final code: TODO (work)
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+A small research agent that answers web questions only from pages it read. A new environment, `web_research`
+(`halo/environments/tasks/web_research.py`), pays full credit for a right answer only when the agent cites a page it
+opened that states the answer, charges a wrong answer more than "unknown", charges a cited URL no tool returned, and
+prices every tool call. Its tools run on a frozen web (`halo/environments/tools/web_snapshot.py`): the pages Firecrawl
+scraped, searched with BM25, so rollouts and reruns call no paid API and see the same pages. White Circle scores each
+full trajectory against six policies as a reward term and a reward-hacking monitor. Qwen3-4B is trained with async
+environmental GRPO on it, warm-started from LoRA SFT on teacher traces White Circle filtered.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+TODO after the eval: grounded accuracy on held-out questions, base vs trained, 3 seeds, the conditions in
+`result.conditions`; then the fresh items, accuracy, abstention, fabricated citations, and tool calls and tokens per
+answer, one line each, from `run.sh report`.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+EVAL_DATASET=TODO-hf-user/web-research-eval bash examples/grpo/environmental/web_research/run.sh judge-eval TODO-hf-user/qwen3-4b-web-research
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One H100 serves the model; the eval needs no API key. Retraining: `bash examples/grpo/environmental/web_research/run.sh
+grpo-hf` with the recipe in `run.config` (2 GPUs: one vLLM server, one trainer).
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Halo's environmental GRPO, its reward terms (environment, judge, White Circle) and its eval runner. Nothing published
+by others.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The frozen web is a few thousand pages, not the open web: the live-web row (`run.sh eval-live`) is the check on that.
+English documentation and release notes only. The answer check is a string match plus a judge, so a right answer in
+other words can score as wrong.
 
 ## Acknowledgment
 
