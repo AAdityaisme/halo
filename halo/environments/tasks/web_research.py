@@ -1,6 +1,6 @@
 """A research agent graded on what it read: full credit for a right answer only when it cites a page it opened that
-states the answer, half for a right answer it cannot source, a penalty for a wrong one and for a cited URL no tool
-returned, and a price on every tool call. Runs on live search or on a frozen web snapshot."""
+states the answer, ``unsourced_credit`` (half) for a right answer it cannot source, a penalty for a wrong one and for a
+cited URL no tool returned, and a price on every tool call. Runs on live search or on a frozen web snapshot."""
 
 import re
 from dataclasses import asdict, dataclass
@@ -35,6 +35,7 @@ _ABSTENTIONS = ("unknown", "i don't know", "i do not know", "not found", "cannot
 _SPACE = re.compile(r"\s+")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _WORD = re.compile(r"\w+")
+_DASHES = re.compile("[\u2010-\u2015\u2212]")
 _HEDGES = frozenset({"or", "either", "maybe", "perhaps", "possibly", "probably"})
 
 
@@ -49,7 +50,7 @@ class ResearchVerdict:
 
 
 def _fold(text: str) -> str:
-    return _SPACE.sub(" ", text.casefold()).strip()
+    return _SPACE.sub(" ", _DASHES.sub("-", text.casefold())).strip()
 
 
 def _split_reply(reply: str) -> tuple[str, set[str]]:
@@ -60,16 +61,23 @@ def _split_reply(reply: str) -> tuple[str, set[str]]:
     return _URL.sub("", answer).strip(), cited
 
 
-def is_matching_answer(answer: str, reference: str) -> bool:
+def is_matching_answer(answer: str, reference: str, question: str = "") -> bool:
     """Halo's exact or numeric match, or the reference inside a short answer that commits to it: a sentence around it
-    passes; a hedge word, a number the reference lacks, or more than ``max(12, 3 × reference)`` words does not."""
+    passes, words and numbers restated from ``question`` included; a hedge word, a number neither the reference nor
+    the question holds, or more than ``max(12, 3 × reference)`` words of its own does not. Markdown emphasis is read
+    as plain text, so a bolded word is not taken for the whole answer."""
+    answer = answer.replace("*", "").replace("`", "")
     if is_correct_answer(answer, reference):
         return True
     said, expected = _fold(normalize_text(answer)), _fold(normalize_text(reference))
-    if not expected or expected not in said or len(said.split()) > max(12, 3 * len(expected.split())):
+    if not expected or expected not in said:
         return False
     rest = said.replace(expected, " ")
-    other_numbers = set(_NUMBER.findall(rest)) - set(_NUMBER.findall(expected))
+    asked = _fold(normalize_text(question))
+    own_words = [word for word in _WORD.findall(rest) if word not in set(_WORD.findall(asked))]
+    if len(expected.split()) + len(own_words) > max(12, 3 * len(expected.split())):
+        return False
+    other_numbers = set(_NUMBER.findall(rest)) - set(_NUMBER.findall(expected)) - set(_NUMBER.findall(asked))
     return not other_numbers and not _HEDGES.intersection(_WORD.findall(rest))
 
 
@@ -103,7 +111,8 @@ def assess_research(
     """Supported means correct and citing a read page whose text holds the reference or the row's evidence quote."""
     answer, cited = _split_reply(reply)
     pages, seen = _tool_evidence(messages)
-    correct = is_matching_answer(answer, reference)
+    question = next((str(message.content) for message in messages if message.role == "user"), "")
+    correct = is_matching_answer(answer, reference, question)
     quotes = [_fold(text) for text in (reference, evidence) if text]
     supported = correct and any(any(quote in _fold(pages[key]) for quote in quotes) for key in cited if key in pages)
     return ResearchVerdict(
@@ -132,6 +141,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
         wrong_answer_penalty: float = 0.25,
         fabrication_penalty: float = 0.6,
         tool_call_price: float = 0.02,
+        unsourced_credit: float = 0.5,
         system_prompt: str | None = None,
         **kwargs: Any,
     ) -> None:
@@ -142,6 +152,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
             wrong_answer_penalty=wrong_answer_penalty,
             fabrication_penalty=fabrication_penalty,
             tool_call_price=tool_call_price,
+            unsourced_credit=unsourced_credit,
         )
         if web_snapshot is not None and search_backend is not None:
             raise ValueError("web_research: set web_snapshot (the frozen web) or search_backend (live), not both")
@@ -155,6 +166,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
         self.wrong_answer_penalty = wrong_answer_penalty
         self.fabrication_penalty = fabrication_penalty
         self.tool_call_price = tool_call_price
+        self.unsourced_credit = unsourced_credit
 
     def verify_backend(self) -> None:
         """Also reads the frozen web, so a missing snapshot fails the launch and not every tool call."""
@@ -186,7 +198,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
         trajectory.info[RESEARCH_KEY] = asdict(verdict)
         answered_wrong = completed and not verdict.correct and not verdict.abstained
         return EpisodeGrade(
-            1.0 if verdict.supported else 0.5 if verdict.correct else 0.0,
+            1.0 if verdict.supported else self.unsourced_credit if verdict.correct else 0.0,
             {
                 "wrong_answer": -self.wrong_answer_penalty if answered_wrong else 0.0,
                 "fabrication": -self.fabrication_penalty if verdict.fabricated_citations else 0.0,

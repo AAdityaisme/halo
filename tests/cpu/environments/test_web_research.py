@@ -125,6 +125,17 @@ async def test_the_grade_prices_what_the_agent_read_not_only_what_it_answered(
     assert {key: info["research"][key] for key in verdict} == verdict
 
 
+async def test_the_answer_only_ablation_pays_a_right_answer_in_full_whatever_it_cites(snapshot, monkeypatch):
+    kwargs = {"web_snapshot": snapshot, "unsourced_credit": 1.0, "fabrication_penalty": 0.0}
+    env = build_environment("web_research", kwargs)
+    policy = [chat_reply(answer="Answer: 1887 to 1889\nSources: https://eiffel-facts.example/history")]
+
+    sample, info = await _run(env, policy, monkeypatch)
+
+    assert sample["reward"] == pytest.approx(1.0)
+    assert info["research"]["fabricated_citations"] == 1
+
+
 async def test_a_listed_answer_is_not_a_match_and_reading_a_page_outside_the_snapshot_fails_the_call(
     snapshot, monkeypatch
 ):
@@ -192,6 +203,46 @@ def test_a_missing_snapshot_builds_but_fails_the_launch_probe(tmp_path, probe):
 )
 def test_an_answer_hedging_between_the_reference_and_another_value_is_no_match(answer, matches):
     assert is_matching_answer(answer, "1887 to 1889") is matches
+
+
+@pytest.mark.parametrize(
+    ("question", "answer", "reference", "matches"),
+    [
+        (
+            "What is the end of life date for Kubernetes 1.35?",
+            "Answer: The end of life date for Kubernetes 1.35 is 2027-02-28.",
+            "2027-02-28",
+            True,
+        ),
+        (
+            "Which language was added to the Community Supported Languages available in user preferences in "
+            "Carbonio 26.3.0?",
+            "Answer: Bosnian was added to the Community Supported Languages available in user preferences in "
+            "Carbonio 26.3.0.",
+            "Bosnian",
+            True,
+        ),
+        (
+            "Which Python versions does NumPy 2.3.5 support?",
+            "Answer: NumPy 2.3.5 supports Python versions 3.11\u20133.14.",
+            "3.11-3.14",
+            True,
+        ),
+        (
+            "Where is the full issue history kept?",
+            "Answer: The full issue history is kept available in the **Activity** panel.",
+            "Activity panel",
+            True,
+        ),
+        ("Which variable replaces it?", "Answer: set `LICENSEBOX_LIBRARY`", "LICENSEBOX_LIBRARY", True),
+        ("Which language did Carbonio 26.3.0 add?", "Bosnian or Croatian", "Bosnian", False),
+        ("Which language did Carbonio 26.3.0 add?", "Bosnian, and Croatian in 26.4", "Bosnian", False),
+    ],
+)
+def test_restating_the_question_around_the_reference_is_a_match_and_a_hedge_still_is_not(
+    question, answer, reference, matches
+):
+    assert is_matching_answer(answer, reference, question) is matches
 
 
 def test_the_eval_judge_panel_is_two_zero_weight_judges_of_different_families():
