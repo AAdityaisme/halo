@@ -11,12 +11,14 @@ SFT_RECIPE=examples/sft/qwen3/qwen3-4b-web-research-traces-lora.yaml
 D=${WEB_RESEARCH_DATA:-data/web-research}
 POLICY_MODEL=${POLICY_MODEL:-Qwen/Qwen3-4B-Instruct-2507}
 NEBIUS=https://api.tokenfactory.nebius.com/v1/
-WRITER_MODEL=${WRITER_MODEL:-Qwen/Qwen3-235B-A22B-Instruct-2507}
-WRITER_BASE_URL=${WRITER_BASE_URL:-$NEBIUS}
-# USD per million prompt and completion tokens: an upper bound for a 235B model on Token Factory, so --max_cost_usd
-# stops early rather than late. Set the console's price to spend the whole cap.
+# The question writer: a free OpenRouter model, so anyone can regenerate the sets (and fresh items) at no cost; the
+# free tier allows about 1,000 requests a day, hence one passage per page. Any OpenAI-compatible model works.
+WRITER_MODEL=${WRITER_MODEL:-meta/muse-ember-1.1:free}
+WRITER_BASE_URL=${WRITER_BASE_URL:-https://openrouter.ai/api/v1}
+# USD per million prompt and completion tokens, for a host that reports no cost (OpenRouter reports it).
 WRITER_PRICES=${WRITER_PRICES:-1.0 3.0}
-TEACHER_MODEL=${TEACHER_MODEL:-$WRITER_MODEL}
+WRITER_FLAGS="--pairs_per_passage 3 --passages_per_page ${PASSAGES_PER_PAGE:-1} --max_concurrency 2"
+TEACHER_MODEL=${TEACHER_MODEL:-Qwen/Qwen3-235B-A22B-Instruct-2507}
 TEACHER_BASE_URL=${TEACHER_BASE_URL:-$NEBIUS}
 SEEDS=${SEEDS:-1 2 3}
 RUN=${RUN_NAME:-web-research}
@@ -48,7 +50,8 @@ eval_split() {
   mkdir -p "$D/eval"
   for seed in $SEEDS; do
     python scripts/environments/inference/eval_env.py --training_config "$RECIPE" \
-      --dataset "$rows" --prompt_field question --context_fields evidence --num_examples 0 --seed "$seed" \
+      --dataset "$rows" --prompt_field question --context_fields evidence --num_examples "${EVAL_EXAMPLES:-0}" \
+      --seed "$seed" --max_workers "${EVAL_WORKERS:-32}" ${EVAL_ARGS:-} \
       --base_url "$base_url" --api_key "${EVAL_API_KEY:-EMPTY}" --model "$model" \
       --env_kwargs "$(env_kwargs "$pages")" \
       --output_path "$D/eval/$label-$split-s$seed.json" --save_trajectories "$D/eval/$label-$split-s$seed.jsonl"
@@ -67,15 +70,15 @@ shift
 case "$step" in
   data)  # (image) Firecrawl pages -> grounded QA rows, a page-disjoint split and the frozen web to train on.
     python scripts/before_training/build_web_qa_dataset.py --queries_file "$HERE/queries.txt" --tbs "${TBS:-qdr:y}" \
-      --search_limit 5 --max_firecrawl_credits "${FIRECRAWL_CREDITS:-3000}" \
-      --model "$WRITER_MODEL" --base_url "$WRITER_BASE_URL" --pairs_per_passage 2 --max_cost_usd "${WRITER_USD:-10}" \
+      --search_limit 10 --max_firecrawl_credits "${FIRECRAWL_CREDITS:-1200}" \
+      --model "$WRITER_MODEL" --base_url "$WRITER_BASE_URL" $WRITER_FLAGS --max_cost_usd "${WRITER_USD:-10}" \
       --usd_per_million_tokens $WRITER_PRICES --test_size 0.15 --output_dir "$D"
     ;;
   fresh)  # (image) New items from pages of the past week that share no page with the training data.
     python scripts/before_training/build_web_qa_dataset.py --queries_file "$HERE/fresh-queries.txt" \
       --tbs "${FRESH_TBS:-qdr:w}" --exclude_pages "$D/pages.jsonl" \
       --search_limit 5 --max_firecrawl_credits "${FRESH_FIRECRAWL_CREDITS:-800}" \
-      --model "$WRITER_MODEL" --base_url "$WRITER_BASE_URL" --pairs_per_passage 2 --max_cost_usd "${WRITER_USD:-5}" \
+      --model "$WRITER_MODEL" --base_url "$WRITER_BASE_URL" $WRITER_FLAGS --max_cost_usd "${WRITER_USD:-5}" \
       --usd_per_million_tokens $WRITER_PRICES --test_size 1.0 --output_dir "$D/fresh${FRESH_TAG:-}"
     ;;
   policies)  # (image) Create the policies in a White Circle environment; paste the printed block into the recipe.
@@ -85,7 +88,8 @@ case "$step" in
     mkdir -p "$D/traces"
     python scripts/environments/inference/eval_env.py --training_config "$RECIPE" \
       --dataset "$D/train.jsonl" --prompt_field question --context_fields evidence --num_examples "${TRACE_QUESTIONS:-0}" \
-      --num_samples "${TRACE_SAMPLES:-2}" --base_url "$TEACHER_BASE_URL" --api_key "$NEBIUS_API_KEY" \
+      --num_samples "${TRACE_SAMPLES:-2}" --base_url "$TEACHER_BASE_URL" \
+      --api_key "${TEACHER_API_KEY:-${NEBIUS_API_KEY:-EMPTY}}" \
       --model "$TEACHER_MODEL" --env_kwargs "$(EXTRA_TERMS=${TRACE_TERMS-whitecircle} env_kwargs "$D/train_pages.jsonl")" \
       --output_path "$D/traces/teacher.json" --save_trajectories "$D/traces/teacher.jsonl"
     python scripts/before_training/build_research_sft.py "$D/traces/teacher.jsonl" --output "$D/sft.jsonl"
