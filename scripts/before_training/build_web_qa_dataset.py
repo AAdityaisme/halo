@@ -14,13 +14,23 @@ import argparse
 import asyncio
 import json
 import random
+import re
 import sys
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import urlparse
 
 from halo.data.sources.firecrawl import FirecrawlClient
-from halo.data.web_qa import build_web_qa_rows, collect_pages, load_pages, save_jsonl, save_pages, split_passages
+from halo.data.web_qa import (
+    Passage,
+    build_web_qa_rows,
+    collect_pages,
+    load_pages,
+    save_jsonl,
+    save_pages,
+    split_passages,
+)
 from halo.env import env_str
 from halo.environments.tools.web_snapshot import url_key
 from halo.inference.endpoints import DEFAULT_OPENROUTER_BASE_URL, HOSTED_API_KEY_VARIABLES
@@ -86,6 +96,12 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     output.add_argument("--output_dir", type=Path, required=True)
     output.add_argument("--passage_chars", type=int, default=3000, help="Passage size cap (default: %(default)s).")
     output.add_argument("--min_passage_chars", type=int, default=300, help="Default: %(default)s.")
+    output.add_argument(
+        "--passages_per_page",
+        type=int,
+        default=None,
+        help="Ask the writer about only each page's first N passages, so a free tier's daily request cap spans the pages.",
+    )
     output.add_argument("--test_size", type=float, default=0.1, help="Share of rows held out (default: %(default)s).")
     output.add_argument("--seed", type=int, default=0)
     args = parser.parse_args(argv)
@@ -107,6 +123,16 @@ def _api_key(args: argparse.Namespace) -> str:
     return key
 
 
+def _first_passages(passages: list[Passage], per_page: int) -> list[Passage]:
+    taken: Counter[str] = Counter()
+    kept = []
+    for passage in passages:
+        taken[passage.url] += 1
+        if taken[passage.url] <= per_page:
+            kept.append(passage)
+    return kept
+
+
 def _split_by_page(rows: list[dict], test_size: float, seed: int) -> tuple[list[dict], list[dict]]:
     """Holds out whole source pages until ``test_size`` of the rows is reached, so no test answer sits in a train page."""
     urls = sorted({row["source_url"] for row in rows})
@@ -119,6 +145,25 @@ def _split_by_page(rows: list[dict], test_size: float, seed: int) -> tuple[list[
         held.add(url)
         held_rows += sum(row["source_url"] == url for row in rows)
     return [r for r in rows if r["source_url"] not in held], [r for r in rows if r["source_url"] in held]
+
+
+def _drop_answer_leaks(train: list[dict], test: list[dict], min_overlap: float = 0.7) -> list[dict]:
+    """Drops each train row that asks a test question again with the same answer: release notes repeat a fact across
+    versions ("where can you file a bug?" on every Firefox page), which a page-disjoint split cannot see."""
+
+    def words(text: str) -> set[str]:
+        return set(re.findall(r"\w+", text.casefold()))
+
+    by_answer: dict[str, list[set[str]]] = {}
+    for row in test:
+        by_answer.setdefault(str(row["answer"]).casefold().strip(), []).append(words(row["question"]))
+
+    def leaks(row: dict) -> bool:
+        asked = words(row["question"])
+        same = by_answer.get(str(row["answer"]).casefold().strip(), [])
+        return any(len(asked & other) >= min_overlap * len(asked | other) for other in same)
+
+    return [row for row in train if not leaks(row)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -149,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.pages:
         save_pages(args.output_dir / "pages.jsonl", pages)
     passages = split_passages(pages, max_chars=args.passage_chars, min_chars=args.min_passage_chars)
+    if args.passages_per_page:
+        passages = _first_passages(passages, args.passages_per_page)
     client = build_openai_client(base_url=args.base_url, api_key_override=api_key)
     rows, generation = asyncio.run(
         build_web_qa_rows(
@@ -162,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     train, test = _split_by_page(rows, args.test_size, args.seed)
+    kept = _drop_answer_leaks(train, test)
+    report["answer_leaks_dropped"] = len(train) - len(kept)
+    train = kept
     save_jsonl(args.output_dir / "train.jsonl", train)
     save_jsonl(args.output_dir / "test.jsonl", test)
     held_out = {url_key(row["source_url"]) for row in test}

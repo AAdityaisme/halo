@@ -191,6 +191,19 @@ def test_fresh_items_exclude_every_page_an_earlier_snapshot_holds(services, tmp_
     assert {r["source_url"] for r in rows} == {pages[1]["url"]}
 
 
+def test_a_passage_cap_per_page_asks_the_writer_about_each_page_once(services, tmp_path):
+    long_paris = f"{_PARIS}\n\n{_PARIS.replace('Paris', 'Lutetia')}"
+    pages = tmp_path / "pages.jsonl"
+    pages.write_text(
+        json.dumps({"url": "https://en.wikipedia.org/wiki/Paris", "title": "Paris", "markdown": long_paris})
+    )
+    argv = ["--pages", str(pages), "--model", "m", "--output_dir", str(tmp_path / "out")]
+
+    cli.main([*argv, "--min_passage_chars", "50", "--passage_chars", "200", "--passages_per_page", "1"])
+
+    assert len(services.requests) == 1 and "Lutetia" not in services.requests[0]["messages"][1]["content"]
+
+
 def test_a_token_factory_writer_reads_its_own_key_and_needs_prices_to_cap_its_spend(
     services, tmp_path, monkeypatch, capsys
 ):
@@ -205,6 +218,19 @@ def test_a_token_factory_writer_reads_its_own_key_and_needs_prices_to_cap_its_sp
     assert "usd_per_million_tokens" in capsys.readouterr().err
     assert services.requests == [] and services.searches == []
     assert cli.main([*argv, "--usd_per_million_tokens", "0.2", "0.6"]) == 0
+
+
+def test_a_train_row_restating_a_test_question_with_its_answer_is_dropped():
+    test = [{"question": "In the Firefox 157.0 release notes, where can you file a bug?", "answer": "Bugzilla"}]
+    train = [
+        {"question": "In the Firefox 160.0 release notes, where can you file a bug?", "answer": "Bugzilla"},
+        {"question": "In the Firefox 160.0 release notes, where can you file a bug?", "answer": "GitHub"},
+        {"question": "Which tracker does Thunderbird use for bugs?", "answer": "Bugzilla"},
+    ]
+
+    kept = cli._drop_answer_leaks(train, test)
+
+    assert [row["answer"] for row in kept] == ["GitHub", "Bugzilla"]
 
 
 if __name__ == "__main__":
