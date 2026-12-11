@@ -28,18 +28,18 @@ track: "ft-hf"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: [white-circle, nebius, openrouter, firecrawl, modal, lovable]
+partner_tracks: [modal, firecrawl, openrouter]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Grounded web research with Qwen3-4B and Halo environmental GRPO"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Train a research agent to search a frozen web, open evidence, cite supporting pages and abstain when the answer is missing."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -55,11 +55,13 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 TODO-hf-user/qwen3-4b-web-research"       # ONE command that reproduces your result
+  command: >-
+    MODEL=$(hf download AAdityaisme/qwen3-4b-web-research-grpo --revision TODO-model-revision) &&
+    EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision EVAL_ARGS='--temperature 0.8 --top_p 0.95' bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 "$MODEL" main
   config: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  minutes: 6.72     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,18 +71,18 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "grounded accuracy on the hard split's held-out questions: a right answer that cites a page the agent read stating it"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "Grounded accuracy on the hard held-out split with the Halo research grader"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "share of questions"
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
+  baseline: 0.297    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.523       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: "hard split of AAdityaisme/halo-web-research-hard at EVAL_REVISION (300 held-out, 300 fresh items, their frozen webs), max 6 turns, temperature 0, seeds 1 2 3, base Qwen/Qwen3-4B-Instruct-2507 vs the trained model on one vLLM 0.32.0 server"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  seed: 7
+  conditions: "Frozen hard split, 300 held-out and 300 fresh questions, six turns, temperature 0.8, top-p 0.95, evaluation seeds 1, 2 and 3. Headline and 95% Wilson intervals use seed 1. Base and trained weights served in turn on one H100 with vLLM 0.32.0. Trained-model server runtime was 6 min 43 s from first log entry through shutdown, excluding Hub downloads."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{label: "hard fresh (seed 1)", baseline: 0.430, value: 0.647}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -103,14 +105,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "AAdityaisme/qwen3-4b-web-research-grpo"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"            # path of the Halo config you trained with
-  command: "bash examples/grpo/environmental/web_research/run.sh grpo-hf"           # the training command you ran. Its seed goes in result.seed.
+  recipe: "competition/stage1-grpo.yaml"            # path of the Halo config you trained with
+  command: "uv run --no-project --with 'modal>=1.7' --with pyyaml python examples/grpo/environmental/web_research/modal/launch.py main --plan full"           # the training command you ran. Its seed goes in result.seed.
   dataset: "AAdityaisme/halo-web-research-hard"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "scripts/before_training/build_hard_web_qa.py"      # path of the code that generated it
-  generated_with: ["nebius: Qwen/Qwen3-235B-A22B-Instruct-2507"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 Qwen/Qwen3-4B-Instruct-2507"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  dataset_code: "scripts/before_training/build_web_qa_dataset.py"      # path of the code that generated it
+  generated_with: ["openrouter: meta/muse-ember-1.1:free"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: >-
+    EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision EVAL_ARGS='--temperature 0.8 --top_p 0.95' bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 "${MODEL:-Qwen/Qwen3-4B-Instruct-2507}"
   eval_data: "AAdityaisme/halo-web-research-hard"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -121,7 +124,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Firecrawl: corpus, fresh items, live read_page. Nebius Token Factory: question writer, teacher traces, training judge. White Circle: reward term on full trajectories, reward-hacking monitor, trace filter. OpenRouter: eval judge panel. Modal: SFT and eval serving on H100. HuggingFace: Hub and GRPO jobs. Lovable: writeup."          # which partner platforms you used, and for what
+  used: "Modal: H100 training and evaluation. Firecrawl: frozen web snapshot. OpenRouter: Nemotron-3 Ultra baseline and stage-1 question writing on the free tier."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -150,16 +153,16 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["Halo environmental GRPO", "Qwen/Qwen3-4B-Instruct-2507"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: [{name: "Claude Code", model: "claude-opus-5-5"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.2-sol"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Stage-1 training used the stage1/ files from the dataset bundle and ran for 150 steps on 2 H100s (129.45 trainer minutes). Stage-2 hard-split GRPO was attempted four times and collapsed to not stated. Identical rollouts left 85–99% of groups degenerate."           # free form: anything else the judges should know
+limitations: "Frozen English release documentation and release notes. The lexical evidence check can miss valid paraphrases."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
