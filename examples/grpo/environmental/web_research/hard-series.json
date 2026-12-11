@@ -1,0 +1,555 @@
+{
+ "questions": {
+  "release_date": [
+   "On what date was {product} {version} released?",
+   "What is the release date of {product} {version}?",
+   "Which date was {product} {version} released on?"
+  ],
+  "stable_date": [
+   "On what date did {product} {version} reach the stable channel?",
+   "What is the stable release date of {product} {version}?"
+  ],
+  "bundled_node": [
+   "Which Node.js version does {product} {version} bundle?",
+   "What version of Node.js ships with {product} {version}?"
+  ],
+  "bundled_chromium": [
+   "Which Chromium version is {product} {version} built on?",
+   "What Chromium version does {product} {version} ship?"
+  ],
+  "bundled_v8": [
+   "Which V8 version does {product} {version} ship?",
+   "What V8 engine version is bundled in {product} {version}?"
+  ],
+  "superseded_by": [
+   "Which release superseded {product} {version}?",
+   "{product} {version} has been superseded. Which version superseded it?"
+  ]
+ },
+ "bridges": [
+  {
+   "source": "electron",
+   "fact": "bundled_node",
+   "target": "nodejs",
+   "target_fact": "release_date",
+   "questions": [
+    "On what date was the Node.js release bundled in Electron {version} published?",
+    "Electron {version} ships a specific Node.js version. On what date was that Node.js version released?"
+   ]
+  },
+  {
+   "source": "electron",
+   "fact": "bundled_chromium",
+   "target": "chrome",
+   "target_fact": "stable_date",
+   "target_version": "^(?P<version>\\d+)\\.",
+   "questions": [
+    "Electron {version} is built on a Chromium major version. On what date did that Chrome major version reach stable?",
+    "On what date did the Chrome major release that Electron {version}'s Chromium belongs to reach the stable channel?"
+   ]
+  },
+  {
+   "source": "python",
+   "fact": "superseded_by",
+   "target": "python",
+   "target_fact": "release_date",
+   "questions": [
+    "Python {version} has been superseded. On what date was the release that superseded it published?",
+    "On what date was the Python release that superseded Python {version} released?"
+   ]
+  },
+  {
+   "source": "django",
+   "fact": "regression_in",
+   "target": "django",
+   "target_fact": "release_date",
+   "questions": [
+    "Django {version} fixed a regression in an earlier Django release. On what date was that earlier release published?",
+    "The Django {version} release notes fix a regression from a previous release. On what date was that previous release published?"
+   ]
+  },
+  {
+   "source": "django",
+   "fact": "python_min",
+   "target": "python",
+   "target_fact": "release_date",
+   "target_format": "{version}.0",
+   "questions": [
+    "On what date was the x.y.0 release of the oldest Python version that Django {version} supports published?"
+   ]
+  },
+  {
+   "source": "numpy",
+   "fact": "python_min",
+   "target": "python",
+   "target_fact": "release_date",
+   "target_format": "{version}.0",
+   "questions": [
+    "On what date was the x.y.0 release of the oldest Python version that NumPy {version} supports published?"
+   ]
+  },
+  {
+   "source": "ruby",
+   "fact": "compared_from",
+   "target": "ruby",
+   "target_fact": "release_date",
+   "questions": [
+    "The Ruby {version} announcement links a comparison against an earlier release. On what date was that earlier release announced?"
+   ]
+  },
+  {
+   "source": "rails",
+   "fact": "changes_since",
+   "target": "rails",
+   "target_fact": "release_date",
+   "questions": [
+    "The Rails {version} announcement lists changes since an earlier release. On what date was that earlier release announced?",
+    "Rails {version} was announced with changes since a previous version. On what date was that previous version released?"
+   ]
+  },
+  {
+   "source": "rust",
+   "fact": "regression_in",
+   "target": "rust",
+   "target_fact": "release_date",
+   "questions": [
+    "Rust {version} resolved regressions introduced in an earlier release. On what date was that earlier release announced?"
+   ]
+  },
+  {
+   "source": "ollama",
+   "fact": "compared_from",
+   "target": "ollama",
+   "target_fact": "release_date",
+   "questions": [
+    "The Ollama v{version} release notes link a full changelog against an earlier release. On what date was that earlier release published?",
+    "Ollama v{version} lists its changes against a previous release. What is the release date of that previous release?"
+   ]
+  },
+  {
+   "source": "gh_cli",
+   "fact": "compared_from",
+   "target": "gh_cli",
+   "target_fact": "release_date",
+   "questions": [
+    "The GitHub CLI v{version} release notes link a full changelog against an earlier release. On what date was that earlier release published?",
+    "GitHub CLI v{version} lists its changes against a previous release. What is the release date of that previous release?"
+   ]
+  },
+  {
+   "source": "ruff",
+   "fact": "compared_from",
+   "target": "ruff",
+   "target_fact": "release_date",
+   "questions": [
+    "The Ruff v{version} release notes link a full changelog against an earlier release. On what date was that earlier release published?",
+    "Ruff v{version} lists its changes against a previous release. What is the release date of that previous release?"
+   ]
+  },
+  {
+   "source": "compose",
+   "fact": "compared_from",
+   "target": "compose",
+   "target_fact": "release_date",
+   "questions": [
+    "The Docker Compose v{version} release notes link a full changelog against an earlier release. On what date was that earlier release published?",
+    "Docker Compose v{version} lists its changes against a previous release. What is the release date of that previous release?"
+   ]
+  },
+  {
+   "source": "argocd",
+   "fact": "compared_from",
+   "target": "argocd",
+   "target_fact": "release_date",
+   "questions": [
+    "The Argo CD v{version} release notes link a full changelog against an earlier release. On what date was that earlier release published?",
+    "Argo CD v{version} lists its changes against a previous release. What is the release date of that previous release?"
+   ]
+  },
+  {
+   "source": "pydantic",
+   "fact": "compared_from",
+   "target": "pydantic",
+   "target_fact": "release_date",
+   "questions": [
+    "The Pydantic v{version} release notes link a full changelog against an earlier release. On what date was that earlier release published?",
+    "Pydantic v{version} lists its changes against a previous release. What is the release date of that previous release?"
+   ]
+  }
+ ],
+ "series": {
+  "ollama": {
+   "product": "Ollama",
+   "split": "train",
+   "url": "^https://github\\.com/ollama/ollama/releases/tag/v(?P<version>\\d+\\.\\d+\\.\\d+)$",
+   "facts": {
+    "release_date": {
+     "pattern": "released this\\s*\\n+\\s*(?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})\\n",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v?(?P<value>\\d+\\.\\d+\\.\\d+)\\.\\.\\.v?{version}\\b",
+     "value_type": "version"
+    }
+   }
+  },
+  "gh_cli": {
+   "product": "GitHub CLI",
+   "split": "train",
+   "url": "^https://github\\.com/cli/cli/releases/tag/v(?P<version>\\d+\\.\\d+\\.\\d+)$",
+   "facts": {
+    "release_date": {
+     "pattern": "released this\\s*\\n+\\s*(?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})\\n",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v?(?P<value>\\d+\\.\\d+\\.\\d+)\\.\\.\\.v?{version}\\b",
+     "value_type": "version"
+    }
+   }
+  },
+  "ruff": {
+   "product": "Ruff",
+   "split": "train",
+   "url": "^https://github\\.com/astral-sh/ruff/releases/tag/v(?P<version>\\d+\\.\\d+\\.\\d+)$",
+   "facts": {
+    "release_date": {
+     "pattern": "released this\\s*\\n+\\s*(?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})\\n",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v?(?P<value>\\d+\\.\\d+\\.\\d+)\\.\\.\\.v?{version}\\b",
+     "value_type": "version"
+    }
+   }
+  },
+  "nodejs": {
+   "product": "Node.js",
+   "split": "train",
+   "url": "^https://nodejs\\.org/en/blog/release/v(?P<version>\\d+\\.\\d+\\.\\d+)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "\\[(?P<value>\\d{4}-\\d{2}-\\d{2}), Version {version} ",
+     "value_type": "date"
+    }
+   }
+  },
+  "electron": {
+   "product": "Electron",
+   "split": "train",
+   "url": "^https://releases\\.electronjs\\.org/release/v(?P<version>\\d+\\.\\d+\\.\\d+)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "Electron v{version}\\s*\\n+Released (?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})",
+     "value_type": "date"
+    },
+    "bundled_chromium": {
+     "pattern": "Chromium\\s*\\n+\\s*\\[(?P<value>\\d+(?:\\.\\d+){3})\\]",
+     "value_type": "version"
+    },
+    "bundled_node": {
+     "pattern": "Node\\.js\\s*\\n+\\s*\\[(?P<value>\\d+\\.\\d+\\.\\d+)\\]",
+     "value_type": "version"
+    },
+    "bundled_v8": {
+     "pattern": "V8\\s*\\n+\\s*(?P<value>\\d+(?:\\.\\d+){2,3})\\s",
+     "value_type": "version"
+    }
+   }
+  },
+  "chrome": {
+   "product": "Chrome",
+   "split": "train",
+   "url": "^https://developer\\.chrome\\.com/release-notes/(?P<version>\\d+)/?$",
+   "facts": {
+    "stable_date": {
+     "pattern": "\\*\\*Stable release date:\\*\\*\\s*(?P<value>[A-Z][a-z]+ \\d{1,2}(?:st|nd|rd|th)?, \\d{4})",
+     "value_type": "date"
+    }
+   }
+  },
+  "vscode": {
+   "product": "Visual Studio Code",
+   "split": "train",
+   "url": "^https://code\\.visualstudio\\.com/updates/v(?P<version>1_\\d+)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "_Release date: (?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})_",
+     "value_type": "date"
+    }
+   }
+  },
+  "nextjs": {
+   "product": "Next.js",
+   "split": "train",
+   "url": "^https://nextjs\\.org/blog/next-(?P<version>\\d+(?:-\\d+)?)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "^(?P<value>\\d{1,2} [A-Z][a-z]{2} \\d{4})\\s*\\n+\\[Blog\\]",
+     "value_type": "date"
+    }
+   }
+  },
+  "postgresql": {
+   "product": "PostgreSQL",
+   "split": "train",
+   "url": "^https://www\\.postgresql\\.org/docs/release/(?P<version>\\d+\\.\\d+)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "Release {version}\\s*\\n[\\s\\S]{0,400}?\\*\\*Release date:\\*\\*\\s*(?P<value>\\d{4}-\\d{2}-\\d{2})",
+     "value_type": "date"
+    }
+   }
+  },
+  "bun": {
+   "product": "Bun",
+   "split": "train",
+   "url": "^https://bun\\.(?:sh|com)/blog/bun-v(?P<version>\\d+\\.\\d+(?:\\.\\d+)?)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "# Bun v{version}\\s[\\s\\S]{0,300}?·\\s*\\n+\\s*(?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})",
+     "value_type": "date"
+    }
+   }
+  },
+  "sqlite": {
+   "product": "SQLite",
+   "split": "train",
+   "url": "^https://(?:www\\.)?sqlite\\.org/releaselog/(?P<version>3_\\d+_\\d+)\\.html$",
+   "facts": {
+    "release_date": {
+     "pattern": "SQLite Release {version} On (?P<value>\\d{4}-\\d{2}-\\d{2})",
+     "value_type": "date"
+    }
+   }
+  },
+  "kotlin": {
+   "product": "Kotlin",
+   "split": "train",
+   "url": "^https://kotlinlang\\.org/docs/whatsnew\\d+\\.html$",
+   "title_version": "Kotlin (?P<version>\\d+\\.\\d+\\.\\d+)",
+   "facts": {
+    "release_date": {
+     "pattern": "\\[Released: (?P<value>\\d{1,2} [A-Z][a-z]+ \\d{4})\\]",
+     "value_type": "date"
+    }
+   }
+  },
+  "debian": {
+   "product": "Debian",
+   "split": "train",
+   "url": "^https://www\\.debian\\.org/News/20\\d\\d/20\\d{6,8}/?$",
+   "title_version": "Debian \\d+: (?P<version>\\d+\\.\\d+) released",
+   "facts": {
+    "release_date": {
+     "pattern": "# Updated Debian \\d+: {version} released\\s*\\n+\\*\\*(?P<value>[A-Z][a-z]+ \\d{1,2}(?:st|nd|rd|th)?, \\d{4})\\*\\*",
+     "value_type": "date"
+    }
+   }
+  },
+  "kubernetes": {
+   "product": "Kubernetes",
+   "split": "train",
+   "url": "^https://kubernetes\\.io/blog/\\d{4}/\\d\\d/\\d\\d/kubernetes-v(?P<version>1-\\d+)-release/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "\\\\\\|\\s*\\n(?:[A-Z][a-z]+day, )?(?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})\\s*\\n+Announcing the release of Kubernetes v{version}",
+     "value_type": "date"
+    }
+   }
+  },
+  "php": {
+   "product": "PHP",
+   "split": "train",
+   "url": "^https://www\\.php\\.net/releases/(?P<version>8_\\d+_\\d+)\\.php$"
+  },
+  "gradle": {
+   "product": "Gradle",
+   "split": "train",
+   "url": "^https://docs\\.gradle\\.org/(?P<version>\\d+\\.\\d+(?:\\.\\d+)?)/release-notes\\.html$"
+  },
+  "firefox": {
+   "product": "Firefox",
+   "split": "train",
+   "url": "^https://www\\.firefox\\.com/en-US/firefox/(?P<version>\\d+\\.\\d+(?:\\.\\d+)?)/releasenotes/?$"
+  },
+  "grafana": {
+   "product": "Grafana",
+   "split": "train",
+   "url": "^https://grafana\\.com/docs/grafana/latest/whatsnew/whats-new-in-v(?P<version>\\d+-\\d+)/?$"
+  },
+  "python": {
+   "product": "Python",
+   "split": "heldout",
+   "url": "^https://www\\.python\\.org/downloads/release/python-\\d+/?$",
+   "title_version": "Python (?P<version>\\d+\\.\\d+\\.\\d+)",
+   "facts": {
+    "release_date": {
+     "pattern": "# Python {version}\\s[\\s\\S]{0,600}?\\*\\*Release date:\\*\\*\\s*(?P<value>[A-Z][a-z]+\\.? \\d{1,2}, \\d{4})",
+     "value_type": "date"
+    },
+    "superseded_by": {
+     "pattern": "Python {version} has been superseded by \\[Python (?P<value>\\d+\\.\\d+\\.\\d+)\\]",
+     "value_type": "version"
+    }
+   }
+  },
+  "django": {
+   "product": "Django",
+   "split": "heldout",
+   "url": "^https://docs\\.djangoproject\\.com/en/dev/releases/(?P<version>\\d+\\.\\d+(?:\\.\\d+)?)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "# Django {version} release notes\\s*\\n+_(?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})_",
+     "value_type": "date"
+    },
+    "regression_in": {
+     "pattern": "[Rr]egression in Django (?P<value>\\d+\\.\\d+\\.\\d+)",
+     "value_type": "version"
+    },
+    "python_min": {
+     "pattern": "supports Python (?P<value>3\\.\\d+),",
+     "value_type": "minor"
+    }
+   }
+  },
+  "numpy": {
+   "product": "NumPy",
+   "split": "heldout",
+   "url": "^https://numpy\\.org/doc/stable/release/(?P<version>\\d+\\.\\d+\\.\\d+)-notes\\.html$",
+   "facts": {
+    "python_min": {
+     "pattern": "(?:supports Python versions|Python versions supported by this release are) (?P<value>3\\.\\d+)-3\\.\\d+",
+     "value_type": "minor"
+    }
+   }
+  },
+  "pandas": {
+   "product": "pandas",
+   "split": "heldout",
+   "url": "^https://pandas\\.pydata\\.org/docs/whatsnew/v(?P<version>\\d+\\.\\d+\\.\\d+)\\.html$",
+   "facts": {
+    "release_date": {
+     "pattern": "# (?:What’s new in|Version) {version} \\((?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})\\)",
+     "value_type": "date"
+    }
+   }
+  },
+  "scipy": {
+   "product": "SciPy",
+   "split": "heldout",
+   "url": "^https://docs\\.scipy\\.org/doc/scipy/release/(?P<version>\\d+\\.\\d+\\.\\d+)-notes\\.html$"
+  },
+  "go": {
+   "product": "Go",
+   "split": "heldout",
+   "url": "^https://go\\.dev/doc/go(?P<version>1\\.\\d+)/?$"
+  },
+  "ruby": {
+   "product": "Ruby",
+   "split": "fresh",
+   "url": "^https://www\\.ruby-lang\\.org/en/news/\\d{4}/\\d\\d/\\d\\d/ruby-(?P<version>\\d+-\\d+-\\d+)-released/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "# Ruby {version} Released\\s*\\n+Posted by \\*\\*[^*\\n]+\\*\\* on (?P<value>\\d{1,2} [A-Z][a-z]{2} \\d{4})",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v(?P<value>\\d+_\\d+_\\d+)\\.\\.\\.v\\d+_\\d+_\\d+",
+     "value_type": "version"
+    }
+   }
+  },
+  "rails": {
+   "product": "Rails",
+   "split": "fresh",
+   "url": "^https://rubyonrails\\.org/\\d{4}/\\d+/\\d+/[Rr]ails-(?P<version>[\\d-]+)-has-been-released/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "# (?:[A-Z][a-z]+day, )?(?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})\\s*\\n+# Rails {version} has been released",
+     "value_type": "date"
+    },
+    "changes_since": {
+     "pattern": "CHANGES since (?P<value>\\d+\\.\\d+\\.\\d+)",
+     "value_type": "version"
+    }
+   }
+  },
+  "rust": {
+   "product": "Rust",
+   "split": "fresh",
+   "url": "^https://blog\\.rust-lang\\.org/\\d{4}/\\d\\d/\\d\\d/Rust-(?P<version>1\\.\\d+\\.\\d+)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "(?P<value>[A-Z][a-z]+\\.? \\d{1,2}, \\d{4}) · The Rust Release Team",
+     "value_type": "date"
+    },
+    "regression_in": {
+     "pattern": "regressions? introduced in (?P<value>1\\.\\d+\\.\\d+)",
+     "value_type": "version"
+    }
+   }
+  },
+  "deno": {
+   "product": "Deno",
+   "split": "fresh",
+   "url": "^https://deno\\.com/blog/v(?P<version>\\d+\\.\\d+)/?$",
+   "facts": {
+    "release_date": {
+     "pattern": "# Deno {version}\\b[^\\n]*\\n+(?P<value>[A-Z][a-z]+ \\d{1,2}, \\d{4})",
+     "value_type": "date"
+    }
+   }
+  },
+  "typescript": {
+   "product": "TypeScript",
+   "split": "fresh",
+   "url": "^https://www\\.typescriptlang\\.org/docs/handbook/release-notes/typescript-(?P<version>\\d+-\\d+)\\.html$"
+  },
+  "compose": {
+   "product": "Docker Compose",
+   "split": "fresh",
+   "url": "^https://github\\.com/docker/compose/releases/tag/v(?P<version>\\d+\\.\\d+\\.\\d+)$",
+   "facts": {
+    "release_date": {
+     "pattern": "released this\\s*\\n+\\s*(?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})\\n",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v?(?P<value>\\d+\\.\\d+\\.\\d+)\\.\\.\\.v?{version}\\b",
+     "value_type": "version"
+    }
+   }
+  },
+  "argocd": {
+   "product": "Argo CD",
+   "split": "fresh",
+   "url": "^https://github\\.com/argoproj/argo\\-cd/releases/tag/v(?P<version>\\d+\\.\\d+\\.\\d+)$",
+   "facts": {
+    "release_date": {
+     "pattern": "released this\\s*\\n+\\s*(?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})\\n",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v?(?P<value>\\d+\\.\\d+\\.\\d+)\\.\\.\\.v?{version}\\b",
+     "value_type": "version"
+    }
+   }
+  },
+  "pydantic": {
+   "product": "Pydantic",
+   "split": "fresh",
+   "url": "^https://github\\.com/pydantic/pydantic/releases/tag/v(?P<version>\\d+\\.\\d+\\.\\d+)$",
+   "facts": {
+    "release_date": {
+     "pattern": "released this\\s*\\n+\\s*(?P<value>[A-Z][a-z]{2} \\d{1,2}, \\d{4})\\n",
+     "value_type": "date"
+    },
+    "compared_from": {
+     "pattern": "compare/v?(?P<value>\\d+\\.\\d+\\.\\d+)\\.\\.\\.v?{version}\\b",
+     "value_type": "version"
+    }
+   }
+  }
+ }
+}

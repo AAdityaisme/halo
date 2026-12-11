@@ -98,7 +98,7 @@ def split_passages(pages: Iterable[WebPage], *, max_chars: int, min_chars: int) 
     return passages
 
 
-def _row(passage: Passage, question: str, answer: str, evidence: str) -> dict[str, Any]:
+def build_qa_row(passage: Passage, question: str, answer: str, evidence: str) -> dict[str, Any]:
     return {
         "question": question,
         "prompt": [{"role": "user", "content": question}],
@@ -189,7 +189,7 @@ async def build_web_qa_rows(
                 report.duplicates += 1
                 continue
             seen_questions.add(key)
-            rows.append(_row(passage, question, answer, evidence))
+            rows.append(build_qa_row(passage, question, answer, evidence))
     report.kept = len(rows)
     return rows, report
 
