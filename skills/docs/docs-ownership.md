@@ -155,7 +155,7 @@ changes.
 | `halo/data/collators/factory.py`, `halo/data/collators/collator_rules.py` | `agent-docs/data/collators.md` |
 | `halo/data/tree_layout.py`, `halo/data/pipeline/tree_rows.py`, `halo/data/collators/tree_packing.py`, `halo/models/attention/{tree_plan,tree,tree_sparse}.py` | `agent-docs/optimization/tree-packing.md`, `agent-docs/reference/configuration-reference.md`; GLM-5 Next's in `agent-docs/models/glm5-next.md` (Tree packing) |
 | `halo/data/turn_markers.py`, `halo/data/completion_spans.py`, `halo/data/vlm_render.py` | `agent-docs/data/collators.md`, `agent-docs/data/dataset-preparation.md` |
-| `halo/data/web_qa.py`, `halo/data/sources/firecrawl.py`, `scripts/before_training/build_web_qa_dataset.py` | `agent-docs/data/web-qa.md` |
+| `halo/data/web_qa.py`, `halo/data/web_qa_cloze.py`, `halo/data/web_qa_overlap.py`, `halo/data/sources/firecrawl.py`, `scripts/before_training/build_web_qa_dataset.py`, `scripts/before_training/build_web_research_bundle.py`, `scripts/before_training/check_web_qa_overlap.py`, `scripts/before_training/generate_web_qa_items.py` | `agent-docs/data/web-qa.md` |
 | `halo/data/` | `agent-docs/data/{dataset-formats,dataset-preparation,filesystem-handling}.md`, `agent-docs/parallelism/data-loading.md` |
 | `halo/data/sources/s3_client.py`, `halo/data/sources/s3_dataset_store.py`, `halo/data/sources/dataset_cache.py`, `halo/data/sources/paths.py`, `halo/data/sources/s3_commands.py`, `scripts/before_training/s3.py` | `agent-docs/data/s3-utilities.md` |
 | `halo/data/preprocessed/`, `scripts/before_training/prepare_dataset.py` | `agent-docs/data/dataset-preparation.md`, `agent-docs/parallelism/data-loading.md` |
