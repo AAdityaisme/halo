@@ -40,7 +40,6 @@ All capability differences fell within the reported confidence intervals.
 
 ```bash
 EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision \
-  EVAL_ARGS='--temperature 0.8 --top_p 0.95' \
   bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 "$MODEL"
 ```
 
