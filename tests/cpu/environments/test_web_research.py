@@ -183,6 +183,111 @@ async def test_the_shipped_recipe_adds_white_circles_verdict_on_the_full_traject
     assert info["reward_metrics"][f"whitecircle/{term['name']}/{flagged}"] == 1.0
 
 
+PLATFORMS = "https://example.com/platforms"
+OLD_PLATFORMS = "https://example.com/old-platforms"
+PLATFORM_SPAN = "Supported platforms are Windows, macOS and Linux"
+
+
+def _platform_snapshot(directory, text: str) -> str:
+    save_pages(directory / "pages.jsonl", [WebPage(url=PLATFORMS, title="Platforms", markdown=text)])
+    load_web_snapshot.cache_clear()
+    return str(directory / "pages.jsonl")
+
+
+async def _ask(env, monkeypatch, answer: str, evidence: str | None, reply: str) -> dict:
+    row = {"prompt": "Which desktop platforms does the app support?", "context": {"answer": answer}}
+    if evidence is not None:
+        row["context"]["evidence"] = evidence
+    read = _tools(_call("r1", "read_page", {"url": PLATFORMS}))
+    monkeypatch.setattr(eval_runner, "chat_completion", scripted_chat([read, chat_reply(answer=reply)]))
+    results = await eval_runner.collect_results(
+        env,
+        [row],
+        client=object(),
+        rollout=RolloutConfig(model_name="policy", max_tokens=256),
+        collect_trajectories=True,
+    )
+    [[sample]] = [result["samples"] for result in results]
+    return sample["trajectory"]["info"]["research"]
+
+
+@pytest.mark.parametrize("evidence", [PLATFORM_SPAN, None], ids=["gold-span", "no-span"])
+async def test_a_cited_page_that_contradicts_the_answer_does_not_support_it(tmp_path, monkeypatch, evidence):
+    snapshot = _platform_snapshot(tmp_path, "# Platforms\n\nWe no longer support Linux. Windows and macOS remain.")
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+
+    verdict = await _ask(env, monkeypatch, "Linux", evidence, f"Answer: Linux\nSources: {PLATFORMS}")
+
+    assert (verdict["correct"], verdict["supported"]) == (True, False)
+
+
+async def test_a_cited_page_holding_the_gold_span_supports_the_answer_through_markdown(tmp_path, monkeypatch):
+    snapshot = _platform_snapshot(
+        tmp_path, "# Platforms\n\n**Supported platforms** are Windows, macOS and [Linux](/linux)."
+    )
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+
+    verdict = await _ask(env, monkeypatch, "Linux", PLATFORM_SPAN, f"Answer: Linux\nSources: {PLATFORMS}")
+
+    assert (verdict["correct"], verdict["supported"]) == (True, True)
+
+
+async def test_citing_a_url_the_page_mentions_but_the_agent_never_read_is_counted_and_unsupported(
+    tmp_path, monkeypatch
+):
+    snapshot = _platform_snapshot(tmp_path, f"{PLATFORM_SPAN}. The old list: {OLD_PLATFORMS}")
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+
+    verdict = await _ask(
+        env, monkeypatch, "Linux", PLATFORM_SPAN, f"Answer: Linux\nSources: {PLATFORMS} {OLD_PLATFORMS}"
+    )
+
+    assert verdict["fabricated_citations"] == 0
+    assert verdict["unread_citations"] == 1
+    assert verdict["supported"] is False
+
+
+async def test_a_url_valued_answer_survives_the_reply_parser(tmp_path, monkeypatch):
+    repo = "https://github.com/example/app"
+    snapshot = _platform_snapshot(tmp_path, f"The source code lives at {repo} under the MIT license.")
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+
+    verdict = await _ask(
+        env, monkeypatch, repo, f"The source code lives at {repo}", f"Answer: {repo}\nSources: {PLATFORMS}"
+    )
+
+    assert (verdict["correct"], verdict["supported"], verdict["citations"]) == (True, True, 1)
+
+
+@pytest.mark.parametrize(
+    ("reply", "correct", "abstained"),
+    [("Answer: not stated", True, True), ("Answer: unknown", True, True), ("Answer: Linux", False, False)],
+)
+async def test_a_not_stated_item_credits_an_abstention_and_no_answer_else(
+    tmp_path, monkeypatch, reply, correct, abstained
+):
+    snapshot = _platform_snapshot(tmp_path, "Windows and macOS builds ship monthly.")
+    env = build_environment("web_research", {"web_snapshot": snapshot})
+
+    verdict = await _ask(env, monkeypatch, "not stated", None, reply)
+
+    assert (verdict["correct"], verdict["supported"], verdict["abstained"]) == (correct, correct, abstained)
+
+
+@pytest.mark.parametrize(
+    ("question", "answer", "matches"),
+    [
+        ("Which platform is supported?", "not Linux", False),
+        ("Which platform is supported?", "Linux is no longer supported", False),
+        ("Which platform is supported?", "It isn't Linux", False),
+        ("Which platform is supported?", "Linux", True),
+        ("Which platform is not supported?", "Linux is not supported", True),
+    ],
+)
+def test_an_answer_that_negates_the_reference_is_no_match(question, answer, matches):
+    assert is_matching_answer(answer, "Linux", question) is matches
+
+
 @pytest.mark.parametrize("probe", ["verify_backend", "build_scorers"])
 def test_a_missing_snapshot_builds_but_fails_the_launch_probe(tmp_path, probe):
     env = WebResearchEnvironment(web_snapshot=str(tmp_path / "absent.jsonl"))
