@@ -30,10 +30,15 @@ answer, one line each, from `run.sh report`.
 ## How to reproduce
 
 ```bash
-EVAL_DATASET=TODO-hf-user/web-research-eval bash examples/grpo/environmental/web_research/run.sh judge-eval TODO-hf-user/qwen3-4b-web-research
+EVAL_DATASET=TODO-hf-user/web-research-eval EVAL_REVISION=TODO-commit \
+  bash examples/grpo/environmental/web_research/run.sh judge-eval TODO-hf-user/qwen3-4b-web-research
+FRESH_SEED=11 EVAL_DATASET=... EVAL_REVISION=... bash examples/grpo/environmental/web_research/run.sh judge-eval MODEL
 ```
 
-One H100 serves the model; the eval needs no API key. Retraining: `bash examples/grpo/environmental/web_research/run.sh
+It runs in the public image `public.ecr.aws/whitecircle/halo:hopper-1.3.1` with no Docker and no API key. One H100
+serves the model with vLLM 0.32.0, installed into a venv on first use. The bundle is checked against
+`bundle.sha256` before scoring. `FRESH_SEED` draws new items from the generator pack held out of training, and the
+contamination check runs on them. Retraining: `bash examples/grpo/environmental/web_research/run.sh
 grpo-hf` with the recipe in `run.config` (2 GPUs: one vLLM server, one trainer).
 
 ## What it builds on

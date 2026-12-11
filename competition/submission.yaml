@@ -110,7 +110,7 @@ finetune:
   dataset: "TODO-hf-user/web-research"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "scripts/before_training/build_web_qa_dataset.py"      # path of the code that generated it
   generated_with: ["nebius: Qwen/Qwen3-235B-A22B-Instruct-2507"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "EVAL_DATASET=TODO-hf-user/web-research-eval bash examples/grpo/environmental/web_research/run.sh judge-eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: "MODEL=Qwen/Qwen3-4B-Instruct-2507 EVAL_DATASET=TODO-hf-user/web-research-eval EVAL_REVISION=TODO-commit bash examples/grpo/environmental/web_research/run.sh judge-eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "TODO-hf-user/web-research-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
