@@ -9,6 +9,7 @@ checkpoints and eval files live on the halo-runs Volume. From the Halo checkout 
     $L smoke --dry-run            # no GPU: builds the image, caches the weights, checks the data and recipe on CPU
     $L smoke                      # 3 GRPO steps at the main run's batch; prints the measured seconds per step
     $L main --sec-per-step 95     # then the ablation and the eval the same way
+    $L hard --plan curriculum     # stage 2: GRPO from main's newest checkpoint on the hard split, then eval-hard
 """
 
 import argparse
@@ -80,6 +81,9 @@ class Stage:
     startup_min: float = 12.0
     env_kwargs: dict = field(default_factory=dict)
     models: tuple[str, ...] = ()
+    init_from: str | None = None
+    recipe: dict = field(default_factory=dict)
+    data: str = DATA
 
     def hours(self, sec_per_step: float) -> float:
         work = self.steps * sec_per_step / 3600 if self.gpus == 2 else len(self.models) * EVAL_MIN_PER_MODEL / 60
@@ -104,6 +108,17 @@ PLANS = {
         Stage("ablation", 2, steps=60, env_kwargs=ANSWER_ONLY),
         Stage("eval", 1, models=("base", "main", "ablation")),
     ),
+    "curriculum": (
+        Stage(
+            "hard",
+            2,
+            steps=60,
+            init_from="main",
+            env_kwargs={"web_snapshot": f"{DATA}/hard/train_pages.jsonl"},
+            recipe={"dataset": [f"{DATA}/hard/train.jsonl"], "max_turns": 8},
+        ),
+        Stage("eval-hard", 1, models=("base", "main", "hard"), data=f"{DATA}/hard"),
+    ),
 }
 
 
@@ -113,6 +128,7 @@ def run_recipe(stage: Stage, steps: int) -> str:
     config = yaml.safe_load((HALO / RECIPE).read_text())
     config["rewards"] = [{"source": "environment"}]
     config["environment_kwargs"] |= stage.env_kwargs
+    config |= stage.recipe
     config |= {
         "max_steps": steps,
         "save_steps": max(1, min(50, steps)),
@@ -184,16 +200,19 @@ def _committing(process: subprocess.Popen, deadline_s: float) -> int:
 
 
 @app.function(image=image, gpu="H100:2", cpu=CPUS, memory=GRPO_GIB * 1024, volumes={MNT: volume}, timeout=12 * 3600)
-def grpo(name: str, recipe: str, deadline_s: float) -> dict:
+def grpo(name: str, recipe: str, deadline_s: float, init_from: str | None = None) -> dict:
+    """``init_from`` names an earlier stage whose newest checkpoint this one trains and serves from."""
     os.chdir("/workspace")
     out = Path(f"{MNT}/checkpoints/{name}")
     logs = Path(f"{MNT}/logs/{name}")
     logs.mkdir(parents=True, exist_ok=True)
     config = yaml.safe_load(recipe)
+    if init_from:
+        config["model_name_or_path"] = _servable(Path(f"{MNT}/checkpoints/{init_from}"))
     if any(out.glob("checkpoint-*/trainer_state.json")):
         config["resume_from_checkpoint"] = True
     (logs / "recipe.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
-    server = _serve(POLICY_MODEL, logs / "vllm.log", weight_sync=True)
+    server = _serve(config["model_name_or_path"], logs / "vllm.log", weight_sync=True)
     try:
         _wait_healthy(server, logs / "vllm.log")
         subprocess.run(["whitehalo", "probe-server", "http://127.0.0.1:8000"], check=True)
@@ -215,13 +234,14 @@ def grpo(name: str, recipe: str, deadline_s: float) -> dict:
 
 
 @app.function(image=image, gpu="H100", cpu=CPUS, memory=EVAL_GIB * 1024, volumes={MNT: volume}, timeout=6 * 3600)
-def evaluate(models: dict[str, str], examples: int, seeds: str, deadline_s: float) -> int:
-    """run.sh eval for each model, served in turn on one GPU, over a copy of the data on the Volume."""
+def evaluate(models: dict[str, str], examples: int, seeds: str, deadline_s: float, source: str = DATA) -> int:
+    """run.sh eval for each model, served in turn on one GPU, over a copy of ``source`` (a data directory holding
+    test.jsonl, pages.jsonl and fresh*/) on the Volume."""
     import shutil  # noqa: PLC0415  # the container's stdlib; kept beside its one caller
 
     os.chdir("/workspace")
-    data = Path(f"{MNT}/eval-data")
-    shutil.copytree(DATA, data, dirs_exist_ok=True, ignore=shutil.ignore_patterns("eval", "traces", "*.log"))
+    data = Path(f"{MNT}/eval-data") / Path(source).relative_to(DATA)
+    shutil.copytree(source, data, dirs_exist_ok=True, ignore=shutil.ignore_patterns("eval", "traces", "*.log"))
     env = {**os.environ, "WEB_RESEARCH_DATA": str(data), "SEEDS": seeds, "EVAL_EXAMPLES": str(examples)}
     started, failed = time.monotonic(), 0
     for label, model in models.items():
@@ -318,7 +338,7 @@ def dry_run(stage: Stage) -> int:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["plan", "smoke", "main", "ablation", "eval"])
+    parser.add_argument("stage", choices=["plan", "smoke", "main", "ablation", "eval", "hard", "eval-hard"])
     parser.add_argument("--plan", choices=sorted(PLANS), default="full")
     parser.add_argument(
         "--sec-per-step", type=float, default=SEC_PER_STEP, help="Smoke's measure; default %(default)s."
@@ -341,16 +361,16 @@ def main() -> None:
     )
     with modal.enable_output(), app.run(detach=True):
         if stage.gpus == 2:
-            result = grpo.remote(stage.name, run_recipe(stage, stage.steps), deadline_s)
+            result = grpo.remote(stage.name, run_recipe(stage, stage.steps), deadline_s, stage.init_from)
             log.info(result)
             if result["sec_per_step"]:
                 log.info(
                     f"measured {result['sec_per_step']:.0f} s/step; plan with --sec-per-step {result['sec_per_step']:.0f}"
                 )
             raise SystemExit(result["returncode"])
-        default = {"base": POLICY_MODEL, **{s: f"{MNT}/checkpoints/{s}" for s in ("main", "ablation")}}
+        default = {model: POLICY_MODEL if model == "base" else f"{MNT}/checkpoints/{model}" for model in stage.models}
         pairs = dict(pair.split("=", 1) for pair in args.models.split(",")) if args.models else default
-        raise SystemExit(evaluate.remote(pairs, args.examples, args.seeds, deadline_s))
+        raise SystemExit(evaluate.remote(pairs, args.examples, args.seeds, deadline_s, stage.data))
 
 
 if __name__ == "__main__":
