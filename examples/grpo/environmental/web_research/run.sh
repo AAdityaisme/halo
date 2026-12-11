@@ -155,6 +155,13 @@ case "$step" in
       --output_path "$D/traces/teacher.json" --save_trajectories "$D/traces/teacher.jsonl"
     python scripts/before_training/build_research_sft.py "$D/traces/teacher.jsonl" --output "$D/sft.jsonl"
     ;;
+  rft-sample)  # (image) MODEL TRAIN_ROWS: sample 8 times per hard training item with the judge scaffold.
+    model=${1:?model} rows=${2:?training rows}
+    SEEDS=7
+    EVAL_ARGS="--temperature 1.0 --num_samples 8 --id_field question"
+    serve "$model"
+    eval_split "$model" http://127.0.0.1:8000/v1 rft train "$rows" "$D/train_pages.jsonl"
+    ;;
   monitor-recipe)  # (image) $D/recipe-monitor.yaml: the ablation, White Circle scoring every rollout at weight 0.
     python - "$RECIPE" "$D/recipe-monitor.yaml" <<'PY'
 import sys, yaml

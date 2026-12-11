@@ -1,0 +1,35 @@
+model_name_or_path: /mnt/halo/checkpoints/main/checkpoint-150
+attn_implementation: flash_attention_2
+bf16: true
+
+dataset: /mnt/halo/rft-2026-12-11/sample/sft.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|im_start|>assistant\n"
+seed: 7
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+num_train_epochs: 2.0
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_length: 32768
+packing: false
+
+output_dir: /mnt/halo/checkpoints/rft-2026-12-11/adapter
+eval_strategy: "no"
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+logging_steps: 5
+logging_first_step: true
+report_to: none

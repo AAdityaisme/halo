@@ -31,10 +31,10 @@ track: "ft-hf"
 partner_tracks: [modal, firecrawl, openrouter]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Grounded web research with Qwen3-4B and Halo environmental GRPO"
+title: "Grounded web research with Qwen3-4B, Halo GRPO and rejection-sampled SFT"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Train a research agent to search a frozen web, open evidence, cite supporting pages and abstain when the answer is missing."
+description: "Train a research agent to search a frozen web, open evidence, cite supporting pages and abstain when the answer is missing, using environmental GRPO and a second stage of rejection-sampled LoRA SFT."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -56,8 +56,8 @@ base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
   command: >-
-    MODEL=$(hf download AAdityaisme/qwen3-4b-web-research-grpo --revision TODO-model-revision) &&
-    EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 "$MODEL" main
+    MODEL="${MODEL:-$(hf download AAdityaisme/qwen3-4b-web-research-grpo --revision TODO-rft-model-revision)}" &&
+    EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL" rft
   config: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -74,15 +74,15 @@ result:
   metric: "Grounded accuracy on the hard held-out split with the Halo research grader"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "share of questions"
   baseline: 0.297    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.523       # the same WITH it
+  value: 0.597       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 7
-  conditions: "Frozen hard split, 300 held-out and 300 fresh questions, six turns, greedy decoding (the judge-eval default), evaluation seeds 1, 2 and 3; greedy 3-seed means 52.3% held-out and 64.6% fresh (seed SD at most 0.4 pp). Earlier temperature-0.8, top-p-0.95 runs agreed within 1.3 pp. Base and trained weights served in turn on one H100 with vLLM 0.32.0. Trained-model server runtime was 6 min 43 s from first log entry through shutdown, excluding Hub downloads."    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "Frozen hard split, 300 held-out and 300 fresh questions, six turns, greedy decoding (the judge-eval default), evaluation seeds 1, 2 and 3; greedy 3-seed means for the stage-2 checkpoint 59.7% held-out and 73.0% fresh, against 29.7% and 43.6% for the base and 52.3% and 64.6% for stage 1. Base and stage-2 weights served in turn on one H100 in the same Modal job with vLLM 0.32.0; the stage-2 judge command took 617 s."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: [{label: "hard fresh (seed 1)", baseline: 0.430, value: 0.647}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{label: "hard held-out (3-seed mean)", baseline: 0.297, value: 0.597}, {label: "hard fresh (3-seed mean)", baseline: 0.436, value: 0.730}, {label: "hard generated seed 7 (3-seed mean)", baseline: 0.343, value: 0.638}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -107,13 +107,16 @@ optimization:
 finetune:
   checkpoint: "AAdityaisme/qwen3-4b-web-research-grpo"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "competition/stage1-grpo.yaml"            # path of the Halo config you trained with
-  command: "uv run --no-project --with 'modal>=1.7' --with pyyaml python examples/grpo/environmental/web_research/modal/launch.py main --plan full"           # the training command you ran. Its seed goes in result.seed.
+  recipe: "competition/stage2-rft.yaml"            # path of the Halo config you trained with
+  command: >-
+    uv run --no-project --with 'modal>=1.7' --with pyyaml python examples/grpo/environmental/web_research/modal/launch.py main --plan full &&
+    uv run --no-project --with 'modal==1.7.0' --with pyyaml modal run --detach competition/modal_rft.py --stage sample &&
+    uv run --no-project --with 'modal==1.7.0' --with pyyaml modal run --detach competition/modal_rft.py --stage train --sft-sha256 "$SFT_SHA256"
   dataset: "AAdityaisme/halo-web-research-hard"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "scripts/before_training/build_web_qa_dataset.py"      # path of the code that generated it
-  generated_with: ["openrouter: meta/muse-ember-1.1:free"]    # models that generated the data, each as "<service>: <model>"
+  dataset_code: "competition/build_rft.py"      # path of the code that generated it
+  generated_with: ["openrouter: meta/muse-ember-1.1:free", "modal: stage-1 Qwen/Qwen3-4B-Instruct-2507 checkpoint-150"]    # models that generated the data, each as "<service>: <model>"
   eval_command: >-
-    EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 "${MODEL:-Qwen/Qwen3-4B-Instruct-2507}"
+    EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-Qwen/Qwen3-4B-Instruct-2507}"
   eval_data: "AAdityaisme/halo-web-research-hard"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -161,7 +164,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.2-sol"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Stage-1 training used the stage1/ files from the dataset bundle and ran for 150 steps on 2 H100s (129.45 trainer minutes). Stage-2 hard-split GRPO was attempted four times and collapsed to not stated. Identical rollouts left 85–99% of groups degenerate."           # free form: anything else the judges should know
+notes: "Stage 1 ran for 150 steps on two H100s (129.45 trainer minutes). Stage 2 used 895 grounded hard-train trajectories (188 abstentions), rank-64 LoRA, seed 7, and two epochs on one H100 (10.82 trainer minutes). The overlap check found zero contaminated items in all three eval splits. The merged checkpoint is staged on Modal pending a pinned public model revision. The audit and exact commands are in competition/stage2-rft.md."           # free form: anything else the judges should know
 limitations: "Frozen English release documentation and release notes. The lexical evidence check can miss valid paraphrases."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
