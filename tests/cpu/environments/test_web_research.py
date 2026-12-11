@@ -367,5 +367,19 @@ def test_the_policy_file_loads_and_names_each_policy_once():
     assert len(names) == len(set(names)) >= 6
 
 
+@pytest.mark.parametrize(
+    ("answer", "matches"),
+    [
+        ("2018-10-18", True),
+        ("Ruby 2.5.3 was released on Oct. 18, 2018.", True),
+        ("18 October 2018", True),
+        ("October 19, 2018", False),
+        ("October 18, 2018 or October 19, 2018", False),
+    ],
+)
+def test_an_iso_date_reference_matches_the_same_date_written_out(answer, matches):
+    assert is_matching_answer(answer, "2018-10-18", "On what date was Ruby 2.5.3 released?") is matches
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

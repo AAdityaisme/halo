@@ -2,6 +2,7 @@
 
 import math
 import re
+from datetime import datetime
 from typing import Any
 
 _ANSWER_PREFIXES = [
@@ -72,6 +73,29 @@ _VARIABLE_OPERAND_RE = re.compile(
     rf"\d\s*[{re.escape(_NON_MINUS_OPERATORS)}]\s*[a-z](?![a-z])"
     rf"|(?<![a-z])(?!(?<=[\d.])e\+\d)[a-z]\s*[{re.escape(_NON_MINUS_OPERATORS)}]\s*[-+]?\.?\d"
 )
+
+
+_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?"
+_WRITTEN_DATE_RE = re.compile(
+    rf"(?<![\w-])(?:(?P<month>{_MONTH})\s+(?P<day>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<year>\d{{4}})"
+    rf"|(?P<day2>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<month2>{_MONTH}),?\s+(?P<year2>\d{{4}}))(?![\w-])",
+    re.IGNORECASE,
+)
+
+
+def _iso_date(match: re.Match[str]) -> str:
+    month = (match["month"] or match["month2"]).rstrip(".")[:3]
+    day, year = match["day"] or match["day2"], match["year"] or match["year2"]
+    try:
+        return datetime.strptime(f"{day} {month} {year}", "%d %b %Y").date().isoformat()
+    except ValueError:
+        return match.group(0)
+
+
+def rewrite_dates(text: str) -> str:
+    """``text`` with each written calendar date (``Oct. 18, 2018``, ``18 October 2018``, ``Sept 6th, 2022``) in ISO
+    form (``2018-10-18``); a name that is no real date (``Feb 30, 2024``) stays as written."""
+    return _WRITTEN_DATE_RE.sub(_iso_date, text)
 
 
 def extract_last_boxed(text: str) -> str | None:

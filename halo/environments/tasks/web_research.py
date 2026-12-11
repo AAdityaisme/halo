@@ -15,7 +15,7 @@ from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
 from halo.environments.tools.accounting import MAGNITUDE_WHY, TOTAL_TOOL_CALLS_KEY
 from halo.environments.tools.toolsets import build_page_tools, build_search_tools, build_snapshot_tools
 from halo.environments.tools.web_snapshot import load_web_snapshot, url_key
-from halo.rewards.graders.matching import is_correct_answer, normalize_text
+from halo.rewards.graders.matching import is_correct_answer, normalize_text, rewrite_dates
 
 RESEARCH_KEY = "research"
 EVIDENCE_KEY = "evidence"
@@ -35,6 +35,7 @@ _SOURCES_LINE = re.compile(r"^\W*sources?\W*:", re.IGNORECASE | re.MULTILINE)
 _ABSTENTIONS = ("unknown", "not stated", "i don't know", "i do not know", "not found", "cannot be determined")
 _SPACE = re.compile(r"\s+")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _WORD = re.compile(r"\w+")
 _DASHES = re.compile("[\u2010-\u2015\u2212]")
 _HEDGES = frozenset({"or", "either", "maybe", "perhaps", "possibly", "probably"})
@@ -86,8 +87,11 @@ def is_matching_answer(answer: str, reference: str, question: str = "") -> bool:
     """Halo's exact or numeric match, or the reference inside a short answer that commits to it: a sentence around it
     passes, words and numbers restated from ``question`` included; a hedge word, a number neither the reference nor
     the question holds, a negation the question and reference lack, or more than ``max(12, 3 × reference)`` words of
-    its own does not. Markdown emphasis is read as plain text, so a bolded word is not taken for the whole answer."""
+    its own does not. Markdown emphasis is read as plain text, so a bolded word is not taken for the whole answer, and
+    a date the answer writes out (``Oct. 18, 2018``) is read in the ISO form an ISO reference uses."""
     answer = answer.replace("*", "").replace("`", "")
+    if _ISO_DATE.fullmatch(reference.strip()):
+        answer = rewrite_dates(answer)
     if is_correct_answer(answer, reference):
         return True
     if negation_words(answer) - negation_words(question) - negation_words(reference):
