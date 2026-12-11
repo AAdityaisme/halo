@@ -5,7 +5,7 @@ exactly or nearly, and a gold span a training page states are found; a shared da
 import pytest
 
 from halo.data.sources.firecrawl import WebPage
-from halo.data.web_qa_overlap import find_overlaps
+from halo.data.web_qa_overlap import find_overlaps, find_short_spans
 
 SPAN = "Python 3.14.5 contains around 154 bugfixes, build improvements and documentation changes since 3.14.4"
 ITEM = {"question": "How many changes does Python 3.14.5 contain?", "answer": "around 154", "evidence": SPAN}
@@ -61,3 +61,15 @@ def test_a_training_page_that_states_an_eval_span_is_found_and_one_holding_only_
     [overlap] = find_overlaps([], [ITEM], pages)
 
     assert (overlap.kind, overlap.train) == ("page", "https://mirror.example/py")
+
+
+def test_a_short_gold_span_on_a_training_page_is_reported_apart_and_not_as_an_overlap():
+    item = {"question": "When was Django 6.0.9 released?", "answer": "October 6, 2026", "evidence": "October 6, 2026"}
+    pages = [
+        WebPage(url="https://blog.example/a", title="A", markdown="Posted **October 6, 2026** by the team."),
+        WebPage(url="https://blog.example/b", title="B", markdown="Posted October 16, 2026."),
+    ]
+
+    assert find_overlaps([], [item, ITEM], pages) == []
+    [short] = find_short_spans([item, ITEM], pages)
+    assert (short.kind, short.eval_index, short.train) == ("short_span", 0, "https://blog.example/a")

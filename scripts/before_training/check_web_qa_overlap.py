@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """Contamination check: every eval item whose gold span or question a training row repeats, exactly or as a near
-duplicate, or whose gold span a training page states. Prints one JSON summary per eval file and every overlap; exits 1
-on any overlap with ``--fail_on_overlap``.
+duplicate, or whose gold span a training page states. Prints one JSON summary per eval file and every overlap, and,
+apart, the training pages that state a gold span too short to name a fact; exits 1 on any overlap with
+``--fail_on_overlap``.
 
     python scripts/before_training/check_web_qa_overlap.py --train data/web-research/train.jsonl \\
         --train_pages data/web-research/train_pages.jsonl \\
@@ -14,7 +15,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from halo.data.web_qa import load_jsonl, load_pages
-from halo.data.web_qa_overlap import find_overlaps, summarize_overlaps
+from halo.data.web_qa_overlap import find_overlaps, find_short_spans, summarize_overlaps
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,8 +33,11 @@ def main(argv: list[str] | None = None) -> int:
         overlaps = find_overlaps(train, items, pages)
         found += len(overlaps)
         summary = {"eval": str(path), "eval_items": len(items), "train_rows": len(train), "train_pages": len(pages)}
-        print(json.dumps({**summary, "overlap": summarize_overlaps(overlaps)}))
-        for overlap in overlaps:
+        short = find_short_spans(items, pages)
+        print(
+            json.dumps({**summary, "overlap": summarize_overlaps(overlaps), "short_spans": summarize_overlaps(short)})
+        )
+        for overlap in overlaps + short:
             print("  " + json.dumps({**asdict(overlap), "question": items[overlap.eval_index]["question"]}))
     return 1 if found and args.fail_on_overlap else 0
 

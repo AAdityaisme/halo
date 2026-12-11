@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from halo.data.web_qa import load_jsonl, load_pages, save_jsonl, save_pages
 from halo.data.web_qa_cloze import build_cloze_items
-from halo.data.web_qa_overlap import find_overlaps, summarize_overlaps
+from halo.data.web_qa_overlap import find_overlaps, find_short_spans, summarize_overlaps
 
 _COPIED = ("test.jsonl", "pages.jsonl", "fresh/test.jsonl", "fresh/pages.jsonl")
 
@@ -38,6 +38,18 @@ def _pack_hosts(pages: list, percent: int, max_pages: int) -> set[str]:
 
 def _overlap_report(train: list[dict], pages: list, evals: dict[str, list[dict]]) -> dict[str, dict]:
     return {name: summarize_overlaps(find_overlaps(train, items, pages)) for name, items in evals.items()}
+
+
+def _short_span_report(pages: list, evals: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """Per eval split, each item whose short gold span training pages state, with how many pages."""
+    report = {}
+    for name, items in evals.items():
+        pages_by_item = Counter(overlap.eval_index for overlap in find_short_spans(items, pages))
+        report[name] = [
+            {"question": items[index]["question"], "evidence": items[index]["evidence"], "train_pages": count}
+            for index, count in sorted(pages_by_item.items())
+        ]
+    return report
 
 
 def _dropped_counts(
@@ -112,6 +124,9 @@ def main(argv: list[str] | None = None) -> int:
         "generated": {"seed": args.gen_seed, "items": len(generated), "pages": len(generated_web)},
         "overlap_before": before,
         "overlap_after": after,
+        "short_spans_on_train_pages_after": _short_span_report(
+            kept_pages, {**evals, f"gen-s{args.gen_seed}": generated}
+        ),
     }
     (out / "contamination.json").write_text(json.dumps(report, indent=2) + "\n")
     files = sorted(path for path in out.rglob("*.jsonl") if path.is_file()) + [out / "contamination.json"]

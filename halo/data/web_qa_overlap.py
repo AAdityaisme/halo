@@ -1,7 +1,8 @@
 """Overlap between training data and eval items, as a contamination check reads it: a gold span (``evidence``) or a
 question a training row repeats, exactly or as a near duplicate of shared word n-grams, and a gold span a training page
-states. Text is compared through :func:`fold_span`, so markdown and spacing hide no copy; a span too short to name a
-fact (a bare date) counts only through its question."""
+states. Text is compared through :func:`fold_span`, so markdown and spacing hide no copy. A span too short to name a
+fact (a bare date, a menu label) counts only through its question; :func:`find_short_spans` lists the pages stating
+one, for a report to show apart."""
 
 import re
 from collections.abc import Iterable
@@ -21,7 +22,8 @@ _WORD = re.compile(r"\w+")
 
 @dataclass(frozen=True)
 class Overlap:
-    """``kind`` is ``span``, ``question`` or ``page``; ``train`` the training row's index or the page's URL."""
+    """``kind`` is ``span``, ``question``, ``page`` or ``short_span``; ``train`` the training row's index or the page's
+    URL."""
 
     kind: str
     eval_index: int
@@ -65,6 +67,11 @@ class PageIndex:
         shares = ((url, _span_share(text, page)) for url, page in self._pages)
         return [(url, share) for url, share in shares if share >= NEAR_DUPLICATE_SHARE]
 
+    def verbatim_holders(self, span: str) -> list[str]:
+        """The URL of every page holding ``span`` word for word, however short."""
+        folded = _Text.of(span).folded
+        return [url for url, page in self._pages if folded and f" {folded} " in f" {page.folded} "]
+
 
 def _question_match(item: dict[str, Any], row: dict[str, Any]) -> float:
     asked, other = _Text.of(str(item["question"])), _Text.of(str(row["question"]))
@@ -102,6 +109,18 @@ def find_overlaps(
     return overlaps
 
 
+def find_short_spans(eval_rows: Iterable[dict[str, Any]], train_pages: Iterable[WebPage]) -> list[Overlap]:
+    """Every (eval item, training page) pair where the page states the item's gold span word for word and the span has
+    fewer than :data:`MIN_SPAN_WORDS` words, so :func:`find_overlaps` does not count it."""
+    pages = PageIndex(train_pages)
+    return [
+        Overlap("short_span", index, url, 1.0)
+        for index, item in enumerate(eval_rows)
+        if len(_Text.of(str(item.get("evidence") or "")).words) < MIN_SPAN_WORDS
+        for url in pages.verbatim_holders(str(item.get("evidence") or ""))
+    ]
+
+
 def summarize_overlaps(overlaps: Iterable[Overlap]) -> dict[str, Any]:
     """Counts a report prints: eval items overlapping (in all and by kind), training rows and pages involved."""
     overlaps = list(overlaps)
@@ -109,6 +128,6 @@ def summarize_overlaps(overlaps: Iterable[Overlap]) -> dict[str, Any]:
     return {
         "items": len({overlap.eval_index for overlap in overlaps}),
         "items_by_kind": {kind: len({o.eval_index for o in overlaps if o.kind == kind}) for kind in kinds},
-        "train_rows": len({overlap.train for overlap in overlaps if overlap.kind != "page"}),
-        "train_pages": len({overlap.train for overlap in overlaps if overlap.kind == "page"}),
+        "train_rows": len({overlap.train for overlap in overlaps if overlap.kind in ("span", "question")}),
+        "train_pages": len({overlap.train for overlap in overlaps if overlap.kind in ("page", "short_span")}),
     }
