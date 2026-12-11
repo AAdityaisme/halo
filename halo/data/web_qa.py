@@ -98,7 +98,7 @@ def split_passages(pages: Iterable[WebPage], *, max_chars: int, min_chars: int) 
     return passages
 
 
-def _row(passage: Passage, question: str, answer: str, evidence: str) -> dict[str, Any]:
+def build_qa_row(passage: Passage, question: str, answer: str, evidence: str) -> dict[str, Any]:
     return {
         "question": question,
         "prompt": [{"role": "user", "content": question}],
@@ -189,7 +189,7 @@ async def build_web_qa_rows(
                 report.duplicates += 1
                 continue
             seen_questions.add(key)
-            rows.append(_row(passage, question, answer, evidence))
+            rows.append(build_qa_row(passage, question, answer, evidence))
     report.kept = len(rows)
     return rows, report
 
@@ -237,6 +237,11 @@ def save_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> None:
     with path.open("w") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    with path.open() as f:
+        return [json.loads(line) for line in f if line.strip()]
 
 
 def load_pages(path: Path) -> list[WebPage]:
