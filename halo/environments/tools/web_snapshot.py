@@ -5,11 +5,13 @@ rerun."""
 import functools
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
+
+import numpy as np
 
 from halo.data.sources.firecrawl import WebPage
 from halo.data.web_qa import load_pages
@@ -36,48 +38,58 @@ def _tokens(text: str) -> list[str]:
 class _Paragraph:
     page: WebPage
     text: str
-    terms: Counter[str]
-    length: int
 
 
 class WebSnapshot:
     """BM25 over every paragraph, each indexed with its page's title; a page ranks by its best paragraph, which is
-    also its snippet."""
+    also its snippet. Scores add up term by term over an inverted index, so a search touches only the paragraphs that
+    hold a query term."""
 
     def __init__(self, pages: list[WebPage]):
         self._pages = {url_key(page.url): page for page in pages}
         self._paragraphs: list[_Paragraph] = []
-        for page in self._pages.values():
+        page_ids, lengths, postings = [], [], defaultdict(lambda: ([], []))
+        for page_id, page in enumerate(self._pages.values()):
             title = _tokens(page.title)
             for text in (part.strip() for part in page.markdown.split("\n\n")):
                 if words := _tokens(text):
-                    self._paragraphs.append(_Paragraph(page, text, Counter(title + words), len(title) + len(words)))
-        frequency = Counter(term for paragraph in self._paragraphs for term in paragraph.terms)
-        count = len(self._paragraphs)
-        self._idf = {term: math.log(1 + (count - df + 0.5) / (df + 0.5)) for term, df in frequency.items()}
-        self._mean_length = sum(paragraph.length for paragraph in self._paragraphs) / max(count, 1)
-
-    def _score(self, paragraph: _Paragraph, query: list[str]) -> float:
-        norm = _BM25_K1 * (1 - _BM25_B + _BM25_B * paragraph.length / self._mean_length)
-        return sum(
-            self._idf[term] * tf * (_BM25_K1 + 1) / (tf + norm)
-            for term in query
-            if (tf := paragraph.terms.get(term, 0))
-        )
+                    for term, count in Counter(title + words).items():
+                        postings[term][0].append(len(self._paragraphs))
+                        postings[term][1].append(count)
+                    self._paragraphs.append(_Paragraph(page, text))
+                    page_ids.append(page_id)
+                    lengths.append(len(title) + len(words))
+        total = len(self._paragraphs)
+        self._postings = {
+            term: (np.array(positions, dtype=np.int64), np.array(counts, dtype=np.float64))
+            for term, (positions, counts) in postings.items()
+        }
+        self._idf = {
+            term: math.log(1 + (total - len(ids) + 0.5) / (len(ids) + 0.5)) for term, (ids, _) in postings.items()
+        }
+        self._page_ids = np.array(page_ids, dtype=np.int64)
+        mean_length = sum(lengths) / max(total, 1)
+        self._norms = _BM25_K1 * (1 - _BM25_B + _BM25_B * np.array(lengths, dtype=np.float64) / mean_length)
 
     def search(self, query: str, max_results: int) -> list[dict[str, Any]]:
-        """The best-matching pages as ``{"title", "url", "snippet"}``, like a live backend's raw results."""
-        terms = list(dict.fromkeys(_tokens(query)))
-        best: dict[str, tuple[float, _Paragraph]] = {}
-        for paragraph in self._paragraphs:
-            score = self._score(paragraph, terms)
-            key = url_key(paragraph.page.url)
-            if score > 0 and score > best.get(key, (0.0, None))[0]:
-                best[key] = (score, paragraph)
-        ranked = sorted(best.values(), key=lambda hit: -hit[0])[:max_results]
+        """The best-matching pages as ``{"title", "url", "snippet"}``, like a live backend's raw results; ties go to
+        the page whose first matching paragraph comes first, and within a page to its first best paragraph."""
+        scores = np.zeros(len(self._paragraphs))
+        for term in dict.fromkeys(_tokens(query)):
+            if (posting := self._postings.get(term)) is not None:
+                positions, counts = posting
+                scores[positions] += self._idf[term] * counts * (_BM25_K1 + 1) / (counts + self._norms[positions])
+        hits = np.flatnonzero(scores)
+        if not hits.size:
+            return []
+        pages = self._page_ids[hits]
+        order = np.lexsort((hits, -scores[hits], pages))
+        starts = np.flatnonzero(np.r_[True, pages[order][1:] != pages[order][:-1]])
+        best, first_seen = hits[order[starts]], np.minimum.reduceat(hits[order], starts)
+        ranked = best[np.lexsort((first_seen, -scores[best]))][:max_results]
         return [
             {"title": paragraph.page.title, "url": paragraph.page.url, "snippet": paragraph.text[:SNIPPET_CHARS]}
-            for _score, paragraph in ranked
+            for paragraph in (self._paragraphs[position] for position in ranked)
         ]
 
     def page(self, url: str) -> WebPage:

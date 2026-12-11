@@ -98,5 +98,18 @@ def test_a_snapshot_page_list_round_trips_through_jsonl(pages_file):
     assert [row["url"] for row in rows] == [page.url for page in _PAGES]
 
 
+def test_search_breaks_score_ties_by_page_order_and_quotes_each_page_once(tmp_path):
+    twins = [
+        WebPage(url=f"https://example.org/{name}", title="Notes", markdown="alpha beta\n\nalpha beta")
+        for name in ("first", "second", "third")
+    ]
+    save_pages(tmp_path / "twins.jsonl", twins)
+    load_web_snapshot.cache_clear()
+
+    hits = load_web_snapshot(str(tmp_path / "twins.jsonl")).search("alpha", max_results=5)
+
+    assert [hit["url"] for hit in hits] == [page.url for page in twins]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
