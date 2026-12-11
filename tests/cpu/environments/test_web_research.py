@@ -211,9 +211,19 @@ async def _ask(env, monkeypatch, answer: str, evidence: str | None, reply: str) 
     return sample["trajectory"]["info"]["research"]
 
 
-@pytest.mark.parametrize("evidence", [PLATFORM_SPAN, None], ids=["gold-span", "no-span"])
-async def test_a_cited_page_that_contradicts_the_answer_does_not_support_it(tmp_path, monkeypatch, evidence):
-    snapshot = _platform_snapshot(tmp_path, "# Platforms\n\nWe no longer support Linux. Windows and macOS remain.")
+@pytest.mark.parametrize(
+    ("page", "evidence"),
+    [
+        ("We no longer support Linux. Windows and macOS remain.", PLATFORM_SPAN),
+        ("We no longer support Linux. Windows and macOS remain.", None),
+        ("Linux users can download the beta from the archive.", PLATFORM_SPAN),
+    ],
+    ids=["contradicted-gold-span", "contradicted-no-span", "gold-span-absent"],
+)
+async def test_a_cited_page_that_contradicts_or_lacks_the_gold_span_does_not_support_the_answer(
+    tmp_path, monkeypatch, page, evidence
+):
+    snapshot = _platform_snapshot(tmp_path, f"# Platforms\n\n{page}")
     env = build_environment("web_research", {"web_snapshot": snapshot})
 
     verdict = await _ask(env, monkeypatch, "Linux", evidence, f"Answer: Linux\nSources: {PLATFORMS}")

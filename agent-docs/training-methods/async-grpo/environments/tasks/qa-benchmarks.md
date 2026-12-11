@@ -46,11 +46,13 @@ A seventh backend, `mock`, returns fabricated snippets and is refused unless `HA
 
 | Episode | Objective |
 |---|---|
-| The answer matches and a page it opened with `read_page` holds the row's `evidence` | 1 |
-| The answer matches, with no page it read stating it | 0.5 |
+| The answer matches, every cited URL was opened with `read_page`, and a cited page holds the row's `evidence` | 1 |
+| The answer matches without that support | 0.5 |
 | Anything else, `Answer: unknown` included | 0 |
 
-The answer matches when Halo's exact or numeric match accepts it, or when it holds the reference as a phrase and commits to it: no hedge word (`or`, `either`, `maybe`, `perhaps`, `possibly`, `probably`), no number the reference lacks, and at most 12 words or three times the reference's length, whichever is longer. Three shaping terms are added: `wrong_answer` (`-wrong_answer_penalty`, 0.25) for a wrong answer that is not `unknown`, `fabrication` (`-fabrication_penalty`, 0.6) when a cited URL is one no tool output named, and `tool_cost` (`-tool_call_price`, 0.02, per call); tool calls earn no `tool_success_reward`. Each verdict is stored under `info["research"]` and logged as `outcome/correct`, `outcome/abstained` and `outcome/fabricated_citation`, with the grounded rate as the solve rate. `scripts/environments/inference/web_research_report.py` turns eval trajectory files into a per-run table, and `scripts/before_training/build_research_sft.py` keeps the grounded, unflagged episodes as SFT rows (`halo/entrypoints/web_research_traces.py`).
+A cited page supports the answer when it holds the row's `evidence` span, with whitespace, dashes, emphasis, code ticks and link targets folded away. A row without `evidence` takes a page sentence that holds the reference and no negation that neither the question nor the reference uses, so a page saying "We no longer support Linux" supports no answer of `Linux`. A row whose answer is `not stated` credits an abstention such as `unknown` or `not stated` in full, with no page.
+
+The answer matches when Halo's exact or numeric match accepts it, or when it holds the reference as a phrase and commits to it: no hedge word (`or`, `either`, `maybe`, `perhaps`, `possibly`, `probably`), no negation the question and reference lack, no number the reference lacks, and at most 12 words or three times the reference's length, whichever is longer. Three shaping terms are added: `wrong_answer` (`-wrong_answer_penalty`, 0.25) for a wrong answer that is not `unknown`, `fabrication` (`-fabrication_penalty`, 0.6) when a cited URL is one no tool output named, and `tool_cost` (`-tool_call_price`, 0.02, per call); tool calls earn no `tool_success_reward`. A URL-valued answer is matched with its URL kept, and only the `Sources:` line counts as citations. Each verdict is stored under `info["research"]`, counting `unread_citations`, cited and never opened, and `unsupported_citations`, opened and cited without the span. It is logged as `outcome/correct`, `outcome/abstained` and `outcome/fabricated_citation`, with the grounded rate as the solve rate. `scripts/environments/inference/web_research_report.py` turns eval trajectory files into a per-run table, and `scripts/before_training/build_research_sft.py` keeps the grounded, unflagged episodes as SFT rows (`halo/entrypoints/web_research_traces.py`).
 
 ## Reward
 
