@@ -48,11 +48,16 @@ if modal.is_local():
 
 
 @app.function(
-    image=image, gpu="H100", cpu=CPUS, memory=MEMORY_GIB * 1024, volumes={str(MOUNT): volume}, timeout=TIMEOUT
+    image=image, gpu="H100!", cpu=CPUS, memory=MEMORY_GIB * 1024, volumes={str(MOUNT): volume}, timeout=TIMEOUT
 )
 def judge_eval(run_id: str, models: list[str], eval_args: str) -> None:
     started = time.monotonic()
-    subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version,memory.free", "--format=csv"], check=True)
+    gpus = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=name,driver_version,memory.free", "--format=csv,noheader"], text=True
+    ).splitlines()
+    if len(gpus) != 1 or not gpus[0].startswith("NVIDIA H100 "):
+        raise RuntimeError(f"Expected one H100, got {gpus}")
+    print(f"GPU, driver, free memory: {gpus[0]}", flush=True)
     output = MOUNT / "judge-eval" / run_id
     try:
         with tempfile.TemporaryDirectory(prefix="halo-judge-") as tmp:
