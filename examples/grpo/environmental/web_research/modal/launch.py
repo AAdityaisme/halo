@@ -187,19 +187,20 @@ def _committing(process: subprocess.Popen, deadline_s: float) -> int:
 def grpo(name: str, recipe: str, deadline_s: float) -> dict:
     os.chdir("/workspace")
     out = Path(f"{MNT}/checkpoints/{name}")
-    out.mkdir(parents=True, exist_ok=True)
+    logs = Path(f"{MNT}/logs/{name}")
+    logs.mkdir(parents=True, exist_ok=True)
     config = yaml.safe_load(recipe)
     if any(out.glob("checkpoint-*/trainer_state.json")):
         config["resume_from_checkpoint"] = True
-    (out / "recipe.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
-    server = _serve(POLICY_MODEL, out / "vllm.log", weight_sync=True)
+    (logs / "recipe.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
+    server = _serve(POLICY_MODEL, logs / "vllm.log", weight_sync=True)
     try:
-        _wait_healthy(server, out / "vllm.log")
+        _wait_healthy(server, logs / "vllm.log")
         subprocess.run(["whitehalo", "probe-server", "http://127.0.0.1:8000"], check=True)
-        train_log = out / "train.log"
+        train_log = logs / "train.log"
         with train_log.open("a") as sink:
             trainer = subprocess.Popen(
-                ["whitehalo", "launch", "grpo/environmental", str(out / "recipe.yaml"), "--nproc", "1"],
+                ["whitehalo", "launch", "grpo/environmental", str(logs / "recipe.yaml"), "--nproc", "1"],
                 env={**os.environ, "CUDA_VISIBLE_DEVICES": "1"},
                 stdout=sink,
                 stderr=subprocess.STDOUT,
