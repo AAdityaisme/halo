@@ -61,19 +61,31 @@ eval_split() {
 }
 
 wait_for() {
-  for _ in $(seq 120); do curl -sf "$1" >/dev/null && return 0; sleep 10; done
+  local pid=${2:-}
+  for _ in $(seq 120); do
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+      echo "server exited before $1 was ready" >&2
+      return 1
+    fi
+    curl -sf "$1" >/dev/null && return 0
+    sleep 10
+  done
   echo "no server at $1 after 20 minutes" >&2
   return 1
+}
+
+phase_time() {
+  printf 'judge phase %s %ss\n' "$1" "$((SECONDS - $2))"
 }
 
 # MODEL: an OpenAI endpoint on 127.0.0.1:8000 until this script exits, with no Docker and no key. SERVER=vllm (the
 # default on a GPU) runs Dockerfile.vllm's vLLM release, installed into VLLM_VENV when the image lacks it;
 # SERVER=transformers (the default on CPU) runs the image's transformers serve behind transformers_proxy.py.
 serve() {
-  local model=$1 server=${SERVER:-} vllm_version venv
+  local model=$1 server=${SERVER:-} vllm_version venv started=$SECONDS
   [ -n "$server" ] || server=$(python -c 'import torch; print("vllm" if torch.cuda.is_available() else "transformers")')
   mkdir -p "$D/eval"
-  trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+  trap 'kill $(jobs -p) 2>/dev/null || true; wait' EXIT
   if [ "$server" = vllm ]; then
     vllm_version=$(sed -n 's/^ARG VLLM_VERSION=//p' Dockerfile.vllm)
     venv=${VLLM_VENV:-$HOME/.cache/halo/vllm-$vllm_version}
@@ -81,6 +93,8 @@ serve() {
       uv venv --python /usr/bin/python3 "$venv"
       uv pip install --python "$venv/bin/python" "vllm==$vllm_version"
     fi
+    phase_time install "$started"
+    started=$SECONDS
     "$(command -v vllm || echo "$venv/bin/vllm")" serve "$model" --host 127.0.0.1 --port 8000 --dtype auto \
       --max-model-len "${MAX_MODEL_LEN:-32768}" --enable-auto-tool-choice --tool-call-parser hermes \
       >"$D/eval/server.log" 2>&1 &
@@ -88,7 +102,11 @@ serve() {
     transformers serve "$model" --device cpu --dtype float32 --host 127.0.0.1 --port 8001 >"$D/eval/server.log" 2>&1 &
     python "$HERE/transformers_proxy.py" --upstream http://127.0.0.1:8001 --port 8000 &
   fi
-  wait_for http://127.0.0.1:8000/v1/models
+  if ! wait_for http://127.0.0.1:8000/v1/models "$!"; then
+    tail -n 60 "$D/eval/server.log" >&2
+    return 1
+  fi
+  phase_time serve "$started"
 }
 
 step=${1:-}
@@ -254,6 +272,7 @@ PY
     done
     model=${1:-${MODEL:?pass MODEL, the Hub id or path of the model to score}}
     label=${2:-$(basename "$model")}
+    started=$SECONDS
     sums=$(realpath "$HERE/hard-bundle.sha256")
     [ -f "$HARD/SHA256SUMS" ] || hf download "${EVAL_DATASET:-AAdityaisme/halo-web-research-hard}" \
       --repo-type dataset --revision "${EVAL_REVISION:?set EVAL_REVISION to the pinned commit}" --local-dir "$HARD"
@@ -261,11 +280,18 @@ PY
     export WEB_RESEARCH_DATA=$HARD WEB_RESEARCH_HARD=$HARD SEEDS=${seeds:-$SEEDS}
     export EVAL_ARGS=${EVAL_ARGS:---temperature 0}
     D=$HARD
+    phase_time bundle "$started"
+    started=$SECONDS
     [ -z "${FRESH_SEED:-}" ] || bash "$0" hard-gen "$FRESH_SEED"
+    phase_time generate "$started"
     rm -f "$D/eval/$label"-*
     [ -n "${BASE_URL:-}" ] || serve "$model"
+    started=$SECONDS
     bash "$0" eval "$model" "$label" "${BASE_URL:-http://127.0.0.1:8000/v1}"
+    phase_time eval "$started"
+    started=$SECONDS
     bash "$0" report "$label"
+    phase_time report "$started"
     ;;
   *) usage ;;
 esac
