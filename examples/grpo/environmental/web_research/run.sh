@@ -9,6 +9,8 @@ HERE=examples/grpo/environmental/web_research
 RECIPE=$HERE/qwen3-4b-web-research.yaml
 SFT_RECIPE=examples/sft/qwen3/qwen3-4b-web-research-traces-lora.yaml
 D=${WEB_RESEARCH_DATA:-data/web-research}
+# The hard split and its Hub bundle: the headline task, and what judge-eval scores.
+HARD=${WEB_RESEARCH_HARD:-$D/hard}
 POLICY_MODEL=${POLICY_MODEL:-Qwen/Qwen3-4B-Instruct-2507}
 NEBIUS=https://api.tokenfactory.nebius.com/v1/
 # The question writer: a free OpenRouter model, so anyone can regenerate the sets (and fresh items) at no cost; the
@@ -206,17 +208,60 @@ PY
         --output "$D/eval/$split.json" ${FILL:+--fill "$FILL" --table "$split"}
     done
     ;;
-  judge-eval)  # (image) [MODEL [LABEL]]: the judges' one command, no Docker and no key; MODEL may come from $MODEL.
-               # Fetches the pinned bundle (EVAL_DATASET at EVAL_REVISION) unless $D holds one, checks it against
-               # bundle.sha256, draws a new generator split when FRESH_SEED is set, serves MODEL here (or uses
-               # BASE_URL) and scores every split over SEEDS.
+  hard-gen)  # (image) SEED: fresh hard items from the bundle's release pack with no key and no network, in
+             # $HARD/gen-s<SEED>, sharing no release, question or gold span with either training stage or the
+             # held-out and fresh sets; the contamination check then fails the step on any overlap.
+    out=$HARD/gen-s${1:?seed}
+    rm -rf "$out" "$out.build"
+    python scripts/before_training/build_hard_web_qa.py --pack "$HARD/pack.jsonl" --spec "$HERE/hard-series.json" \
+      --splits fresh --seed "$1" --count 0 0 "${GEN_ITEMS:-300}" --background "fresh=$HARD/background/fresh.jsonl" \
+      --avoid "$HARD/train.jsonl" "$HARD/stage1/train.jsonl" "$HARD/test.jsonl" "$HARD/fresh/test.jsonl" \
+      --avoid_pages "$HARD/train_pages.jsonl" "$HARD/stage1/train_pages.jsonl" --output_dir "$out.build" \
+      ${GEN_WORKERS:+--workers "$GEN_WORKERS"}
+    mv "$out.build/fresh" "$out" && mv "$out.build/report.json" "$out/" && rmdir "$out.build"
+    python scripts/before_training/check_hard_web_qa_overlap.py --data "$HARD" "$HARD/stage1" --eval "$out/test.jsonl" \
+      --fail_on_overlap >"$out/contamination.jsonl"
+    head -n1 "$out/contamination.jsonl"
+    ;;
+  hard-bundle)  # (image) OUT STAGE1: the Hub bundle judge-eval pins: $HARD's splits, webs and pack, stage 1's training
+                # rows and web (STAGE1: the data/web-research it trained on), stage 1's fresh web as the generator's
+                # background, the dataset card, the contamination check and SHA256SUMS (hard-bundle.sha256 copies it).
+    out=${1:?output dir} stage1=${2:?stage-1 data dir}
+    mkdir -p "$out/fresh" "$out/stage1" "$out/background"
+    for f in pack.jsonl pack-sources.json report.json train.jsonl train_pages.jsonl test.jsonl pages.jsonl \
+      fresh/test.jsonl fresh/pages.jsonl; do cp "$HARD/$f" "$out/$f"; done
+    cp "$stage1/train.jsonl" "$stage1/train_pages.jsonl" "$out/stage1/"
+    cp "$stage1/fresh/pages.jsonl" "$out/background/fresh.jsonl"
+    cp "$HERE/hard-dataset-card.md" "$out/README.md"
+    python scripts/before_training/check_hard_web_qa_overlap.py --data "$out" "$out/stage1" \
+      --eval "$out/test.jsonl" "$out/fresh/test.jsonl" --fail_on_overlap >"$out/contamination.jsonl"
+    (cd "$out" && find . -type f -name '*.json*' | sed 's|^\./||' | LC_ALL=C sort | xargs sha256sum) >"$out/SHA256SUMS"
+    grep -v '^ ' "$out/contamination.jsonl"
+    ;;
+  judge-eval)  # (image) [--seed N]... [--fresh-seed N] [MODEL [LABEL]]: the judges' one command, no Docker and no
+               # key; MODEL (a Hub id or path) may come from $MODEL. Fetches the hard split's bundle (EVAL_DATASET at
+               # EVAL_REVISION) into $HARD unless it holds one, checks it against hard-bundle.sha256, draws fresh
+               # items with hard-gen for --fresh-seed (or FRESH_SEED), serves MODEL with vLLM here (or uses BASE_URL)
+               # and scores held-out, fresh and gen-s* greedily (EVAL_ARGS overrides) at each --seed (default SEEDS):
+               # per-item trajectories in $HARD/eval/<label>-<split>-s<seed>.jsonl, summaries $HARD/eval/<split>.json.
+    seeds=""
+    while [ $# -gt 0 ]; do
+      case $1 in
+        --seed) seeds+=" ${2:?--seed N}"; shift 2 ;;
+        --fresh-seed) FRESH_SEED=${2:?--fresh-seed N}; shift 2 ;;
+        *) break ;;
+      esac
+    done
     model=${1:-${MODEL:?pass MODEL, the Hub id or path of the model to score}}
     label=${2:-$(basename "$model")}
-    sums=$(realpath "$HERE/bundle.sha256")
-    [ -f "$D/SHA256SUMS" ] || hf download "${EVAL_DATASET:?set EVAL_DATASET to the Hub bundle}" --repo-type dataset \
-      --revision "${EVAL_REVISION:?set EVAL_REVISION to the pinned commit}" --local-dir "$D"
-    (cd "$D" && sha256sum --check --quiet -) <"$sums"
-    [ -z "${FRESH_SEED:-}" ] || bash "$0" gen "$FRESH_SEED"
+    sums=$(realpath "$HERE/hard-bundle.sha256")
+    [ -f "$HARD/SHA256SUMS" ] || hf download "${EVAL_DATASET:-AAdityaisme/halo-web-research-hard}" \
+      --repo-type dataset --revision "${EVAL_REVISION:?set EVAL_REVISION to the pinned commit}" --local-dir "$HARD"
+    (cd "$HARD" && sha256sum --check --quiet -) <"$sums"
+    export WEB_RESEARCH_DATA=$HARD WEB_RESEARCH_HARD=$HARD SEEDS=${seeds:-$SEEDS}
+    export EVAL_ARGS=${EVAL_ARGS:---temperature 0}
+    D=$HARD
+    [ -z "${FRESH_SEED:-}" ] || bash "$0" hard-gen "$FRESH_SEED"
     rm -f "$D/eval/$label"-*
     [ -n "${BASE_URL:-}" ] || serve "$model"
     bash "$0" eval "$model" "$label" "${BASE_URL:-http://127.0.0.1:8000/v1}"

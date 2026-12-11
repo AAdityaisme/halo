@@ -30,16 +30,24 @@ answer, one line each, from `run.sh report`.
 ## How to reproduce
 
 ```bash
-EVAL_DATASET=TODO-hf-user/web-research-eval EVAL_REVISION=TODO-commit \
-  bash examples/grpo/environmental/web_research/run.sh judge-eval TODO-hf-user/qwen3-4b-web-research
-FRESH_SEED=11 EVAL_DATASET=... EVAL_REVISION=... bash examples/grpo/environmental/web_research/run.sh judge-eval MODEL
+EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-revision \
+  bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 MODEL
 ```
 
-It runs in the public image `public.ecr.aws/whitecircle/halo:hopper-1.3.1` with no Docker and no API key. One H100
-serves the model with vLLM 0.32.0, installed into a venv on first use. The bundle is checked against
-`bundle.sha256` before scoring. `FRESH_SEED` draws new items from the generator pack held out of training, and the
-contamination check runs on them. Retraining: `bash examples/grpo/environmental/web_research/run.sh
-grpo-hf` with the recipe in `run.config` (2 GPUs: one vLLM server, one trainer).
+`MODEL` is a Hub id or a local path. The command runs in the public image `public.ecr.aws/whitecircle/halo:hopper-1.3.1`
+with no Docker and no API key. It downloads the hard split's dataset at the pinned revision into
+`data/web-research/hard`, checks every file against `hard-bundle.sha256`, serves `MODEL` with vLLM 0.32.0 (installed
+into a venv on first use; one H100), and scores the held-out and fresh items on their frozen webs at temperature 0.
+Per-item trajectories go to `data/web-research/hard/eval/<label>-<split>-s<seed>.jsonl`, the summary of each split to
+`eval/<split>.json`. The headline is `grounded` on held-out.
+
+Fresh items, offline, from the dataset's release pack: add `--fresh-seed N` to the command above, or run
+`bash examples/grpo/environmental/web_research/run.sh hard-gen N` once the dataset is in `data/web-research/hard`.
+Either one withholds other releases and templates, drops any item that shares a release, a question 8-gram or a gold
+span with either training stage or the published eval sets, and fails on any overlap the contamination check
+(`scripts/before_training/check_hard_web_qa_overlap.py`) finds. Retraining: `bash
+examples/grpo/environmental/web_research/run.sh grpo-hf` with the recipe in `run.config` (2 GPUs: one vLLM server,
+one trainer), then the stage-2 curriculum on `data/web-research/hard/train.jsonl`.
 
 ## What it builds on
 

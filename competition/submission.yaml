@@ -55,7 +55,7 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "EVAL_DATASET=TODO-hf-user/web-research-eval bash examples/grpo/environmental/web_research/run.sh judge-eval TODO-hf-user/qwen3-4b-web-research"       # ONE command that reproduces your result
+  command: "EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 TODO-hf-user/qwen3-4b-web-research"       # ONE command that reproduces your result
   config: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -69,13 +69,13 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "grounded accuracy on held-out web questions: a right answer that cites a page the agent read stating it"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "grounded accuracy on the hard split's held-out questions: a right answer that cites a page the agent read stating it"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "share of questions"
   baseline: null    # headline number WITHOUT your change (base commit, or the base model)
   value: null       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: null
-  conditions: "frozen web snapshot (data/web-research/pages.jsonl), max 6 turns, temperature 0.8, seeds 1 2 3, base Qwen/Qwen3-4B-Instruct-2507 vs the trained model on one vLLM server"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "hard split of AAdityaisme/halo-web-research-hard at EVAL_REVISION (300 held-out, 300 fresh items, their frozen webs), max 6 turns, temperature 0, seeds 1 2 3, base Qwen/Qwen3-4B-Instruct-2507 vs the trained model on one vLLM 0.32.0 server"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -107,11 +107,11 @@ finetune:
                         # make it public for your final submission.
   recipe: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"            # path of the Halo config you trained with
   command: "bash examples/grpo/environmental/web_research/run.sh grpo-hf"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "TODO-hf-user/web-research"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "scripts/before_training/build_web_qa_dataset.py"      # path of the code that generated it
+  dataset: "AAdityaisme/halo-web-research-hard"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "scripts/before_training/build_hard_web_qa.py"      # path of the code that generated it
   generated_with: ["nebius: Qwen/Qwen3-235B-A22B-Instruct-2507"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "MODEL=Qwen/Qwen3-4B-Instruct-2507 EVAL_DATASET=TODO-hf-user/web-research-eval EVAL_REVISION=TODO-commit bash examples/grpo/environmental/web_research/run.sh judge-eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "TODO-hf-user/web-research-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-revision bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 Qwen/Qwen3-4B-Instruct-2507"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "AAdityaisme/halo-web-research-hard"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
