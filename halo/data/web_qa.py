@@ -239,6 +239,11 @@ def save_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> None:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    with path.open() as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
 def load_pages(path: Path) -> list[WebPage]:
     with path.open() as f:
         return [WebPage(**json.loads(line)) for line in f if line.strip()]

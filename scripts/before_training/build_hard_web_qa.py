@@ -30,11 +30,11 @@ from typing import Any
 from halo.data.sources.firecrawl import WebPage
 from halo.data.web_qa import load_pages, save_jsonl, save_pages
 from halo.data.web_qa_hard import SPLITS, HardSpec, build_hard_items, find_releases, load_hard_spec
-from halo.environments.tasks.web_research import span_fold
 from halo.environments.tools.web_pages import DEFAULT_PAGE_CHARS, render_page
 from halo.environments.tools.web_search import DEFAULT_MAX_RESULTS
 from halo.environments.tools.web_snapshot import WebSnapshot, url_key
 from halo.log import configure_cli_logging
+from halo.rewards.graders.matching import fold_span
 
 NGRAM = 8
 _TOKEN = re.compile(r"\w+(?:[.-]\w+)*")
@@ -164,7 +164,7 @@ def _search_item(item: dict[str, Any]) -> tuple[str | None, str, list[list[str]]
     """The first hit for the question, that read's folded text, and the hits for each query that must find a hop."""
     hits = _snapshot.search(item["question"], DEFAULT_MAX_RESULTS)
     first = hits[0]["url"] if hits else None
-    read = span_fold(render_page(_snapshot.page(first), DEFAULT_PAGE_CHARS)) if first else ""
+    read = fold_span(render_page(_snapshot.page(first), DEFAULT_PAGE_CHARS)) if first else ""
     queries = item["hop_queries"][: len(item["hops"])]
     return (
         first,
@@ -179,7 +179,7 @@ def label_items(
     """Each item with ``first_url``, ``first_read_has_evidence`` and ``subfamily``; drops an answerable item whose gold
     span more than one page holds, or one of whose releases a search for ``product version`` misses."""
     global _snapshot
-    folded = [span_fold(page.markdown) for page in web]
+    folded = [fold_span(page.markdown) for page in web]
     _snapshot = WebSnapshot(web)
     if workers == 1:
         searched = list(map(_search_item, items))
@@ -188,7 +188,7 @@ def label_items(
             searched = pool.map(_search_item, items, chunksize=8)
     kept, dropped = [], Counter()
     for item, (first, read, hop_hits) in zip(items, searched, strict=True):
-        span = span_fold(item["evidence"])
+        span = fold_span(item["evidence"])
         if span and sum(span in text for text in folded) != 1:
             dropped["span_not_unique"] += 1
             continue
@@ -235,7 +235,7 @@ def sample_items(
     per_span: Counter = Counter()
     groups: dict[str, list] = {}
     for item in sorted(items, key=lambda item: random.Random(f"{args.seed}:{item['question']}").random()):
-        key = (item["answer"], span_fold(item["evidence"])) if item["evidence"] else item["question"]
+        key = (item["answer"], fold_span(item["evidence"])) if item["evidence"] else item["question"]
         if per_span[key] < per_span_cap:
             per_span[key] += 1
             groups.setdefault(item["subfamily"], []).append(item)
@@ -260,7 +260,7 @@ def main(argv: list[str] | None = None) -> None:
     seen_versions: dict[str, list[str]] = {}
     _index_versions(seen_questions, seen_versions)
     seen_spans: set[str] = set()
-    train_web = [span_fold(page.markdown) for path in args.avoid_pages for page in load_pages(path)]
+    train_web = [fold_span(page.markdown) for path in args.avoid_pages for page in load_pages(path)]
     report: dict[str, Any] = {"seed": args.seed, "pack_pages": len(pack), "releases": len(releases), "splits": {}}
     for split, count, direct_share, per_span_cap in zip(
         SPLITS, args.count, args.max_direct_share, args.max_per_span, strict=True
@@ -274,7 +274,7 @@ def main(argv: list[str] | None = None) -> None:
         dropped.update(skipped)
         clean = []
         for item in labeled:
-            span = span_fold(item["evidence"])
+            span = fold_span(item["evidence"])
             if _ngrams(item["question"]) & seen_grams:
                 dropped["overlap_question_ngram"] += 1
             elif span and span in seen_spans:
@@ -288,9 +288,9 @@ def main(argv: list[str] | None = None) -> None:
         chosen = sample_items(clean, count, direct_share, per_span_cap, args)
         seen_grams |= set().union(*(_ngrams(item["question"]) for item in chosen))
         _index_versions([item["question"] for item in chosen], seen_versions)
-        seen_spans |= {span_fold(item["evidence"]) for item in chosen if item["evidence"]}
+        seen_spans |= {fold_span(item["evidence"]) for item in chosen if item["evidence"]}
         if split == "train":
-            train_web += [span_fold(page.markdown) for page in web]
+            train_web += [fold_span(page.markdown) for page in web]
         rows_file, pages_file = _FILES[split]
         (args.output_dir / rows_file).parent.mkdir(parents=True, exist_ok=True)
         save_jsonl(args.output_dir / rows_file, chosen)

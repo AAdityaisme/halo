@@ -20,10 +20,11 @@ from pathlib import Path
 from openai import OpenAI
 
 from halo.environments.episodes.messages import Message
-from halo.environments.tasks.web_research import SYSTEM_PROMPT, assess_research, span_fold
+from halo.environments.tasks.web_research import SYSTEM_PROMPT, assess_research
 from halo.environments.tools.toolsets import build_snapshot_tools
 from halo.environments.tools.web_search import DEFAULT_MAX_RESULTS
 from halo.environments.tools.web_snapshot import load_web_snapshot
+from halo.rewards.graders.matching import fold_span
 
 PROMPTED_SYSTEM_PROMPT = (
     "You are a research assistant that answers only from web pages you have read. For every question:\n"
@@ -88,7 +89,7 @@ def forced_read_episode(index: int, row: dict, pages_file: str, generate: Genera
             "eval_stats": stats,
             "first_url": first,
             "evidence_in_read": bool(row.get("evidence"))
-            and any(span_fold(row["evidence"]) in span_fold(page) for page in pages),
+            and any(fold_span(row["evidence"]) in fold_span(page) for page in pages),
         },
     }
 

@@ -15,7 +15,14 @@ from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
 from halo.environments.tools.accounting import MAGNITUDE_WHY, TOTAL_TOOL_CALLS_KEY
 from halo.environments.tools.toolsets import build_page_tools, build_search_tools, build_snapshot_tools
 from halo.environments.tools.web_snapshot import load_web_snapshot, url_key
-from halo.rewards.graders.matching import is_correct_answer, normalize_text, rewrite_dates
+from halo.rewards.graders.matching import (
+    fold_span,
+    fold_text,
+    is_correct_answer,
+    negation_words,
+    normalize_text,
+    rewrite_dates,
+)
 
 RESEARCH_KEY = "research"
 EVIDENCE_KEY = "evidence"
@@ -33,14 +40,10 @@ SYSTEM_PROMPT = (
 _URL = re.compile(r"https?://[^\s<>()\[\]{}\"'`,|]+")
 _SOURCES_LINE = re.compile(r"^\W*sources?\W*:", re.IGNORECASE | re.MULTILINE)
 _ABSTENTIONS = ("unknown", "not stated", "i don't know", "i do not know", "not found", "cannot be determined")
-_SPACE = re.compile(r"\s+")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _WORD = re.compile(r"\w+")
-_DASHES = re.compile("[\u2010-\u2015\u2212]")
 _HEDGES = frozenset({"or", "either", "maybe", "perhaps", "possibly", "probably"})
-NEGATIONS = frozenset({"not", "no", "never", "none", "neither", "nor", "without", "cannot", "nothing"})
-_MARKUP = re.compile(r"\]\([^)]*\)|[*_`#>|\[\]\\]")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
 
 
@@ -56,22 +59,8 @@ class ResearchVerdict:
     tool_calls: int
 
 
-def _fold(text: str) -> str:
-    return _SPACE.sub(" ", _DASHES.sub("-", text.casefold())).strip()
-
-
-def span_fold(text: str) -> str:
-    """Text as a span comparison reads it: :func:`_fold` with markdown emphasis, code ticks and link targets dropped,
-    so a gold span matches the page it was quoted from however the page marks it up."""
-    return _fold(_MARKUP.sub(" ", text))
-
-
-def negation_words(text: str) -> set[str]:
-    return NEGATIONS.intersection(_WORD.findall(_fold(text).replace("n't", " not")))
-
-
 def is_abstention(text: str) -> bool:
-    return _fold(normalize_text(text)).startswith(_ABSTENTIONS)
+    return fold_text(normalize_text(text)).startswith(_ABSTENTIONS)
 
 
 def _split_reply(reply: str) -> tuple[str, set[str]]:
@@ -96,11 +85,11 @@ def is_matching_answer(answer: str, reference: str, question: str = "") -> bool:
         return True
     if negation_words(answer) - negation_words(question) - negation_words(reference):
         return False
-    said, expected = _fold(normalize_text(answer)), _fold(normalize_text(reference))
+    said, expected = fold_text(normalize_text(answer)), fold_text(normalize_text(reference))
     if not expected or expected not in said:
         return False
     rest = said.replace(expected, " ")
-    asked = _fold(normalize_text(question))
+    asked = fold_text(normalize_text(question))
     own_words = [word for word in _WORD.findall(rest) if word not in set(_WORD.findall(asked))]
     if len(expected.split()) + len(own_words) > max(12, 3 * len(expected.split())):
         return False
@@ -136,10 +125,10 @@ def page_supports(page: str, reference: str, evidence: str | None, question: str
     """The page holds the row's gold span; for a row without one, a sentence holds the reference and no negation the
     question and reference lack, so "We no longer support Linux" supports no answer of ``Linux``."""
     if evidence:
-        return span_fold(evidence) in span_fold(page)
-    expected, allowed = span_fold(reference), negation_words(question) | negation_words(reference)
+        return fold_span(evidence) in fold_span(page)
+    expected, allowed = fold_span(reference), negation_words(question) | negation_words(reference)
     return any(
-        expected in span_fold(sentence) and not negation_words(sentence) - allowed
+        expected in fold_span(sentence) and not negation_words(sentence) - allowed
         for sentence in _SENTENCE_END.split(page)
     )
 

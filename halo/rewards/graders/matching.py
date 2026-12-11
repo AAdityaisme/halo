@@ -165,6 +165,29 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
+_FOLD_SPACE_RE = re.compile(r"\s+")
+_FOLD_DASH_RE = re.compile("[\u2010-\u2015\u2212]")
+_MARKUP_RE = re.compile(r"\]\([^)]*\)|[*_`#>|\[\]\\]")
+_WORD_RE = re.compile(r"\w+")
+NEGATIONS = frozenset({"not", "no", "never", "none", "neither", "nor", "without", "cannot", "nothing"})
+
+
+def fold_text(text: str) -> str:
+    """Casefolded, dash-like characters as ``-``, whitespace runs as one space."""
+    return _FOLD_SPACE_RE.sub(" ", _FOLD_DASH_RE.sub("-", text.casefold())).strip()
+
+
+def fold_span(text: str) -> str:
+    """:func:`fold_text` with markdown emphasis, code ticks and link targets dropped, so a quoted span matches the
+    page it came from however the page marks it up."""
+    return fold_text(_MARKUP_RE.sub(" ", text))
+
+
+def negation_words(text: str) -> set[str]:
+    """The :data:`NEGATIONS` ``text`` uses, a ``n't`` contraction read as ``not``."""
+    return NEGATIONS.intersection(_WORD_RE.findall(fold_text(text).replace("n't", " not")))
+
+
 def exact_match(predicted: str, expected: str) -> bool:
     return normalize_text(predicted) == normalize_text(expected)
 
