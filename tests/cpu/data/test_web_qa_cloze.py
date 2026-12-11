@@ -76,3 +76,7 @@ def test_an_evidence_absent_item_has_no_span_and_its_page_is_withheld_from_the_w
     urls = {page.url for page in pages}
     assert rows and all(row["answer"] == NOT_STATED and row["evidence"] == "" for row in rows)
     assert not urls & {row["source_url"] for row in rows}
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

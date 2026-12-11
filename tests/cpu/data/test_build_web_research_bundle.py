@@ -12,8 +12,6 @@ from halo.data.sources.firecrawl import WebPage
 from halo.data.web_qa import save_jsonl, save_pages
 from scripts.before_training import build_web_research_bundle as cli
 
-pytestmark = pytest.mark.cpu
-
 SPAN = "Python 3.14.5 contains around 154 bugfixes, build improvements and documentation changes since 3.14.4"
 
 
@@ -83,3 +81,7 @@ def test_the_checksums_cover_every_file_and_catch_a_changed_one(source, tmp_path
     assert listed == files and subprocess.run(check, cwd=out, capture_output=True).returncode == 0
     (out / "test.jsonl").write_text("{}\n")
     assert subprocess.run(check, cwd=out, capture_output=True).returncode != 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

@@ -73,3 +73,7 @@ def test_a_short_gold_span_on_a_training_page_is_reported_apart_and_not_as_an_ov
     assert find_overlaps([], [item, ITEM], pages) == []
     [short] = find_short_spans([item, ITEM], pages)
     assert (short.kind, short.eval_index, short.train) == ("short_span", 0, "https://blog.example/a")
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
