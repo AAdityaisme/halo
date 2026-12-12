@@ -1,0 +1,2435 @@
+{
+  "n": 300,
+  "success_counts": {
+    "base": 216,
+    "no_tools": 233,
+    "constant": 0,
+    "heuristic": 158,
+    "oracle": 300
+  },
+  "rates": {
+    "base": 0.72,
+    "no_tools": 0.7766666666666666,
+    "constant": 0.0,
+    "heuristic": 0.5266666666666666,
+    "oracle": 1.0
+  },
+  "shortcut_ratio": -0.6904761904761905,
+  "warning_threshold": 0.5,
+  "verdict": "pass",
+  "items": [
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": false,
+      "no_tools": false,
+      "constant": false,
+      "heuristic": false,
+      "oracle": true
+    },
+    {
+      "id": null,
+      "base": true,
+      "no_tools": true,
+      "constant": false,
+      "heuristic": true,
+      "oracle": true
+    }
+  ],
+  "environment": "react_math",
+  "split": "gsm8k",
+  "dataset": "data/shortcut-audit/gsm8k.jsonl",
+  "config": null,
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "seed": 1,
+  "max_tokens": 2048,
+  "temperature": 0.0,
+  "success_threshold": 1.0,
+  "env_kwargs": {},
+  "heuristic": "Translate the question into one expression, run calculate once, return its result.",
+  "constant": "0",
+  "oracle": "Gold final answer"
+}
