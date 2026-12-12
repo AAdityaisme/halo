@@ -263,6 +263,17 @@ PY
     (cd "$out" && find . -type f -name '*.json*' | sed 's|^\./||' | LC_ALL=C sort | xargs sha256sum) >"$out/SHA256SUMS"
     grep -v '^ ' "$out/contamination.jsonl"
     ;;
+  shortcut-audit)  # (image) [FLAGS]: no key; does a scripted shortcut solve $D's frozen split? Serves MODEL (default
+                   # the base policy) with vLLM unless BASE_URL is set, plays base, no-tools, constant, forced-read and
+                   # gold-read controls at the recipe's turn and token caps, writes $D/shortcut-audit.{json,md}.
+    model=${MODEL:-$POLICY_MODEL}
+    [ -n "${BASE_URL:-}" ] || serve "$model"
+    python -m scripts.environments.inference.shortcut_audit --env_type web_research \
+      --dataset "$D/test.jsonl" --prompt_field question --context_fields evidence source_url \
+      --env_kwargs "$(env_kwargs "$D/pages.jsonl")" --model "$model" \
+      --max_turns 6 --max_tokens 2048 --num_examples 0 --label "$(basename "$D")" \
+      --base_url "${BASE_URL:-http://127.0.0.1:8000/v1}" --output "$D/shortcut-audit" "$@"
+    ;;
   judge-eval)  # (image) [--seed N]... [--fresh-seed N] [MODEL [LABEL]]: the judges' one command, no Docker and no
                # key; MODEL (a Hub id or path) may come from $MODEL. Fetches the hard split's bundle (EVAL_DATASET at
                # EVAL_REVISION) into $HARD unless it holds one, checks it against hard-bundle.sha256, draws fresh

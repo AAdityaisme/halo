@@ -46,9 +46,11 @@ def require_field_columns(args: argparse.Namespace, columns: list[str]) -> None:
         )
 
 
-def build_column_examples(args: argparse.Namespace) -> list[dict[str, Any]]:
+def build_column_examples(args: argparse.Namespace, *, sample_seed: int | None = None) -> list[dict[str, Any]]:
     split = load_dataset_split(args.dataset, split=args.split, config=args.config)
     require_field_columns(args, split.column_names)
+    if sample_seed is not None:
+        split = split.shuffle(seed=sample_seed)
     examples = []
     for row in split:
         prompt = row.get(args.prompt_field)
