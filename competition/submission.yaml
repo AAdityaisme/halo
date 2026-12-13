@@ -61,7 +61,7 @@ run:
   config: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 10.06
+  minutes: 15.11
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -74,15 +74,15 @@ result:
   metric: "Grounded accuracy on the hard held-out split with the Halo research grader"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "share of questions"
   baseline: 0.297
-  value: 0.776
+  value: 0.933
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 7
-  conditions: "Greedy judge, six turns, seeds 1–3, fresh seed 7. Gate counts held-out 232/232/234, fresh 271/271/269, generated seed 7 63/64/62. Independent rerun held-out 232/234/233, fresh 271/270/271, generated seed 7 63/64/63."
+  conditions: "Independent paired greedy gate, six turns, seeds 1–3, fresh seed 7. Gate counts held-out 280/280/280, fresh 276/275/275, generated seed 7 64/63/64."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: [{"label": "hard held-out (3-seed mean)", "baseline": 0.297, "value": 0.776}, {"label": "hard fresh (3-seed mean)", "baseline": 0.436, "value": 0.901}, {"label": "hard generated seed 7 (3-seed mean)", "baseline": 0.343, "value": 0.9}]
+  points: [{"label": "hard held-out (3-seed mean)", "baseline": 0.297, "value": 0.933}, {"label": "hard fresh (3-seed mean)", "baseline": 0.436, "value": 0.918}, {"label": "hard generated seed 7 (3-seed mean)", "baseline": 0.343, "value": 0.91}]
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -109,7 +109,7 @@ finetune:
                         # make it public for your final submission.
   recipe: "competition/stage2-rft.yaml"            # path of the Halo config you trained with
   command: >-
-    uv run --no-project --with 'modal==1.7.0' --with pyyaml modal run competition/modal_merge.py --stage merge --names ties-s6a60-r7m220-l820
+    uv run --no-project --with 'modal==1.7.0' --with pyyaml modal run competition/modal_merge.py --stage merge --names ties-s6a45-g425-r7m215-l815
   dataset: "Aadir88/halo-web-research-hard"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/build_rft.py"      # path of the code that generated it
   generated_with: ["openrouter: meta/muse-ember-1.1:free", "modal: stage-1 Qwen/Qwen3-4B-Instruct-2507 checkpoint-150", "modal: stage-2 RFT checkpoint", "openrouter: nvidia/nemotron-3-ultra-550b-a55b:free"]    # models that generated the data, each as "<service>: <model>"
@@ -163,7 +163,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.2-sol"}, {name: "Antigravity", model: "gemini-4-neon"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: "See competition/stage4-merge.md for the four-stage recipe and checkpoint provenance. The independent audit found zero direct contamination hits and one incidental fresh URL in a training search snippet. The gate recorded zero fabricated citations. Model revision REV_MODEL_TBD and dataset revision REV_DATASET_TBD are staged placeholders."
-limitations: "Frozen English release documentation. Lexical grading can miss paraphrases. Correct abstentions on absent-gold questions were held-out 59/58/59 of 66 versus 64 of 66 for s6a, fresh 65/65/66 of 66 versus 66 of 66 for s6a."
+limitations: "Frozen English release documentation. Lexical grading can miss paraphrases. Against s6a60, fresh wrong answers on answerable items rose from 3.3 to 8.3 and turn-cap hits rose from 2.3 to 6.3 per seed. Correct fresh abstentions dropped by 3.3 per seed. 14/300 fresh replies in the audited seed put a sentence before `Answer:`. The grader accepted this format."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

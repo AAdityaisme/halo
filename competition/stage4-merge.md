@@ -1,4 +1,4 @@
-# Reproduce ties-s6a60-r7m220-l820
+# Reproduce ties-s6a45-g425-r7m215-l815
 
 Use the public Halo hopper 1.3.1 image for evaluation and the launchers below for training. Run from the checkout root. The Modal launchers use the volume `halo-runs` and fixed destinations. For a new training run, use an isolated Modal environment with its own volume of that name. The existing volume contains the reference weights. Recompute hashes after retraining. Sampling and GPU training can change the bytes across runs, so use the reference data and checkpoints when reproducing the exact merge.
 
@@ -119,9 +119,9 @@ modal_run competition/modal_luffy8.py --stage train --steps 16 --save-steps 8 \
 
 The launcher overrides the stage-1 config to use the stage-2 merge, hard training web, one off-policy member per group of eight when all policy rollouts score at most zero and a trace is available, learning rate `5e-7`, beta 0, and checkpoint saves at steps 8 and 16. The inherited training seed is 7. Use `luffy8-2026-12-13/train/checkpoint-8`.
 
-### Optional GRPO4 from s6a
+### Stage 3b · GRPO from s6a
 
-The [GRPO4 recipe](stage4-grpo.md#stage-4b-grpo-from-synth6-s6a-with-an-abstention-neutral-reward) uses seed 7, the stage-1 config with temperature 1.0, learning rate `5e-7`, beta `0.01`, and `abstention_penalty: 0.25`. The launcher starts from the s6a checkpoint and stops at the 32-minute deadline or if the reward or abstention guard trips. Copy the s6a output to the optional ingredient's original initialization path, or pass its equivalent training output directly.
+The [GRPO4 recipe](stage4-grpo.md#stage-4b-grpo-from-synth6-s6a-with-an-abstention-neutral-reward) uses seed 7, the stage-1 config with temperature 1.0, learning rate `5e-7`, beta `0.01`, and `abstention_penalty: 0.25`. The launcher starts from the s6a checkpoint and stops at the 32-minute deadline or if the reward or abstention guard trips.
 
 ```bash
 export GRPO4_TRAIN="$HARD/stage3/grpo4/s6a-train.jsonl"
@@ -130,16 +130,19 @@ modal_run competition/modal_grpo4.py --stage train-s6a --steps 24 --save-steps 8
   --deadline-min 32 --train-sha256 288742fb30b94b4b37d7c5953b6db0f880c3e7bf3466134f234852183867e45a
 ```
 
-Use `grpo4-2026-12-13/train-s6a/checkpoint-8` for the optional `ties-s6a45-g425-r7m215-l815` merge. Its weights are 0.45 s6a, 0.25 GRPO4 checkpoint 8, 0.15 ReST mix2, and 0.15 LUFFY checkpoint 8, with the same anchor, density and scale as the staged winner.
+Use `grpo4-2026-12-13/train-s6a/checkpoint-8` as the required fourth merge ingredient.
+
+All training stages use Halo trainers. Environmental GRPO, LUFFY GRPO and GRPO on s6a use `whitehalo launch`, while RFT and the SFT branches invoke Halo’s SFT entrypoint directly. The tested merge module performs a weight-space post-step without a training loop.
 
 ## Stage 4 · TIES and evaluation
 
 ```bash
-modal_run competition/modal_merge.py --stage merge --names ties-s6a60-r7m220-l820
-modal_run competition/modal_merge.py --stage gate --names ties-s6a60-r7m220-l820
+modal_run competition/modal_merge.py --stage merge --names ties-s6a45-g425-r7m215-l815,ties-s6a60-r7m220-l820
+modal_run competition/modal_merge.py --stage gate --names ties-s6a45-g425-r7m215-l815 \
+  --baseline ties-s6a60-r7m220-l820
 ```
 
-[The merge launcher](modal_merge.py) anchors to checkpoint 150, trims task vectors to density 0.5, elects signs by weighted sum, and averages sign-aligned entries using weights 0.60 s6a, 0.20 mix2 and 0.20 LUFFY checkpoint 8. Scale is 1.0. It computes in FP32 and writes BF16 to `merge5-2026-12-13/ties-s6a60-r7m220-l820`.
+[The merge launcher](modal_merge.py) anchors to checkpoint 150, trims task vectors to density 0.5, elects signs by weighted sum, and averages sign-aligned entries using weights 0.45 s6a, 0.25 GRPO4 checkpoint 8, 0.15 ReST mix2 and 0.15 LUFFY checkpoint 8. Scale is 1.0. It computes in FP32 and writes BF16 to `merge5-2026-12-13/ties-s6a45-g425-r7m215-l815`.
 
 Alternatively, inside `public.ecr.aws/whitecircle/halo:hopper-1.3.1` with the checkout mounted, run the judge directly.
 
@@ -172,8 +175,9 @@ b311b969dd2809ba5fcf5d557dd0d1c1d339117eec7040c0bb490b3d366d2fab  synth6-2026-12
 172bd021f185bf29923a3465f89efc3f80dea9035448403a777b4664ff3a1713  checkpoints/rest7-2026-12-13-mix2/merged/model-00001-of-00002.safetensors
 5cf2581db8b85f76017f3c85290fdf737f0f7c3d1baf60ebd6f12be4485ddaab  checkpoints/rest7-2026-12-13-mix2/merged/model-00002-of-00002.safetensors
 45c504113d4d327701a676aa9233e0be65eb6b72bfcb37096ecb50633e136bae  luffy8-2026-12-13/train/checkpoint-8/model.safetensors
-73cb484614cab2e37a9b5fd090eda6931a8955ff31738da6784a3b533b457f28  merge5-2026-12-13/ties-s6a60-r7m220-l820/model-00001-of-00002.safetensors
-d5426dd6629202faf9420db37ae76219f2d624a113b9f1c65e09631cfa0e4530  merge5-2026-12-13/ties-s6a60-r7m220-l820/model-00002-of-00002.safetensors
+b3b39f48120ce4a4439d2f0e222d0c13bd8e1409bbc300d77d29a0773afb6b79  grpo4-2026-12-13/train-s6a/checkpoint-8/model.safetensors
+c995d246154e8dedab35495475b3946b8d273e2d181f09dd461c30d18c978bb7  merge5-2026-12-13/ties-s6a45-g425-r7m215-l815/model-00001-of-00002.safetensors
+9d39d48fc5ed5c79a35f2249c5fc21be5698f23277aa191ab950e3887957d132  merge5-2026-12-13/ties-s6a45-g425-r7m215-l815/model-00002-of-00002.safetensors
 ```
 
 
@@ -182,7 +186,7 @@ d5426dd6629202faf9420db37ae76219f2d624a113b9f1c65e09631cfa0e4530  merge5-2026-12
 Update [merge-release.json](merge-release.json) with the selected candidate's measured counts and recipe. Refresh the model card, submission writeup, and manifest from the same data.
 
 ```bash
-python competition/render_merge_release.py "$HOME/work/halo-or-fc/publish-stage/merge-model/README.md"
+python competition/render_merge_release.py "$HOME/work/halo-or-fc/publish-stage/merge-g425-model/README.md"
 ```
 
-After replacing the staged weights, regenerate the model SHA-256 manifest and compare against the selected candidate's Modal listing. The weight digests above document the original staged winner.
+After replacing the staged weights, regenerate the model SHA-256 manifest and compare against the selected candidate's Modal listing. The weight digests above document the staged g425 winner.

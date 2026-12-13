@@ -1,26 +1,198 @@
 {
-  "candidate": "ties-s6a60-r7m220-l820",
+  "candidate": "ties-s6a45-g425-r7m215-l815",
   "ingredients": {
-    "s6a": 0.60,
-    "ReST mix2": 0.20,
-    "LUFFY checkpoint 8": 0.20
+    "s6a": 0.45,
+    "GRPO4 checkpoint 8": 0.25,
+    "ReST mix2": 0.15,
+    "LUFFY checkpoint 8": 0.15
   },
-  "judge_seconds": 603.8,
+  "judge_seconds": 906.4,
   "splits": {
-    "held-out": {"size": 300, "base": 0.297, "stage2": [179, 180, 178], "s6a": [213, 211, 210], "merge": [232, 232, 234], "verified": [232, 234, 233]},
-    "fresh": {"size": 300, "base": 0.436, "stage2": [219, 219, 219], "s6a": [238, 239, 237], "merge": [271, 271, 269], "verified": [271, 270, 271]},
-    "generated seed 7": {"size": 70, "base": 0.343, "stage2": [44, 43, 43], "s6a": [49, 49, 49], "merge": [63, 64, 62], "verified": [63, 64, 63]}
+    "held-out": {
+      "size": 300,
+      "base": 0.297,
+      "stage2": [
+        179,
+        180,
+        178
+      ],
+      "merge": [
+        280,
+        280,
+        280
+      ],
+      "fallback": [
+        233,
+        231,
+        230
+      ],
+      "screen": [
+        281
+      ],
+      "mean_calls": [
+        3.04,
+        3.07,
+        3.05
+      ]
+    },
+    "fresh": {
+      "size": 300,
+      "base": 0.436,
+      "stage2": [
+        219,
+        219,
+        219
+      ],
+      "merge": [
+        276,
+        275,
+        275
+      ],
+      "fallback": [
+        266,
+        271,
+        270
+      ],
+      "screen": [
+        280
+      ],
+      "mean_calls": [
+        2.98,
+        2.99,
+        3.02
+      ]
+    },
+    "generated seed 7": {
+      "size": 70,
+      "base": 0.343,
+      "stage2": [
+        44,
+        43,
+        43
+      ],
+      "merge": [
+        64,
+        63,
+        64
+      ],
+      "fallback": [
+        62,
+        63,
+        62
+      ],
+      "screen": [
+        64
+      ],
+      "mean_calls": [
+        3.29,
+        3.27,
+        3.24
+      ]
+    }
   },
   "general": {
-    "IFEval strict": [86.3, 82.0, 89.8, 85.0],
-    "IFEval loose": [88.3, 84.2, 91.5, 88.3],
-    "MMLU-Pro": [66.8, 62.6, 70.8, 65.4],
-    "GSM8K": [94.2, 91.8, 95.9, 93.6],
-    "BFCL": [96.5, 93.0, 98.3, 96.5]
+    "IFEval strict": [
+      86.0,
+      81.6,
+      89.5,
+      85.0
+    ],
+    "IFEval loose": [
+      88.3,
+      84.2,
+      91.5,
+      87.7
+    ],
+    "MMLU-Pro": [
+      66.6,
+      62.4,
+      70.6,
+      66.0
+    ],
+    "GSM8K": [
+      93.8,
+      91.3,
+      95.6,
+      93.2
+    ],
+    "BFCL": [
+      96.5,
+      93.0,
+      98.3,
+      97.0
+    ]
   },
   "absent": {
-    "held-out": {"merge": [59, 58, 59], "s6a": 64},
-    "fresh": {"merge": [65, 65, 66], "s6a": 66}
+    "held-out": {
+      "size": 66,
+      "merge": [
+        65,
+        65,
+        65
+      ],
+      "fallback": [
+        58,
+        58,
+        59
+      ]
+    },
+    "fresh": {
+      "size": 66,
+      "merge": [
+        63,
+        61,
+        63
+      ],
+      "fallback": [
+        66,
+        65,
+        66
+      ]
+    },
+    "generated seed 7": {
+      "size": 17,
+      "merge": [
+        16,
+        16,
+        16
+      ],
+      "fallback": [
+        16,
+        16,
+        16
+      ]
+    }
   },
-  "audit": "The gate recorded zero fabricated citations. The independent audit found zero direct training overlaps across ingredient data and one fresh gold URL as an incidental link in a Ruff search snippet shared by s6a and mix2."
+  "audit": "The independent verifier found zero direct overlaps in training questions, read or cited gold URLs, gold spans, or releases. Its GRPO4 audit found one fresh gold URL inside a training-web snippet in a row-selection episode. The GRPO4 training rollouts were clean.",
+  "fabricated_citations": 0,
+  "fresh_tradeoffs": {
+    "answerable_wrong": {
+      "fallback": [
+        4,
+        3,
+        3
+      ],
+      "merge": [
+        8,
+        7,
+        10
+      ]
+    },
+    "turn_cap": {
+      "fallback": [
+        4,
+        1,
+        2
+      ],
+      "merge": [
+        5,
+        7,
+        7
+      ]
+    },
+    "prefix_replies": {
+      "count": 14,
+      "total": 300
+    }
+  }
 }

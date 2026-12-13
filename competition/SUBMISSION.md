@@ -15,43 +15,50 @@ Stage 2 sampled eight rollouts for each hard training question from checkpoint 1
 
 Stage 3 produced three branches. s6a trained on the stage-2 rows plus deterministic gold-hop trajectories. ReST mix2 sampled new trajectories from stage 2 and retrained on a balanced mix. LUFFY checkpoint 8 continued stage 2 using training-only off-policy traces in failed rollout groups. [Full reproduction recipe](stage4-merge.md).
 
+Stage 3b trains GRPO from s6a with an abstention penalty of `0.25`, producing the fourth merge ingredient at checkpoint 8.
+
 Stage 4 merges the post-training branches with [merge_soup.py](merge_soup.py) and [modal_merge.py](modal_merge.py).
 
 <!-- merge-release:recipe -->
-`ties-s6a60-r7m220-l820` combines task vectors relative to checkpoint 150 with weights 0.60 s6a, 0.20 ReST mix2, 0.20 LUFFY checkpoint 8. TIES trims each tensor to density 0.5, elects signs by weighted sum, takes a weighted disjoint mean at scale 1.0 and saves BF16 weights after FP32 computation.
+`ties-s6a45-g425-r7m215-l815` combines task vectors relative to checkpoint 150 with weights 0.45 s6a, 0.25 GRPO4 checkpoint 8, 0.15 ReST mix2, 0.15 LUFFY checkpoint 8. TIES trims each tensor to density 0.5, elects signs by weighted sum, takes a weighted disjoint mean at scale 1.0 and saves BF16 weights after FP32 computation.
 <!-- /merge-release:recipe -->
+
+All training stages use Halo trainers. Environmental GRPO, LUFFY GRPO and GRPO on s6a use `whitehalo launch`, while RFT and the SFT branches invoke Halo’s SFT entrypoint directly. The tested merge module performs a weight-space post-step without a training loop.
 
 ## Results
 
 <!-- merge-release:results -->
-Grounded accuracy from the greedy judge harness with six turns, seeds 1–3 and generated split seed 7.
+The independent paired gate used greedy decoding, six turns, seeds 1–3 and generated split seed 7.
 
-| Split | Base mean | Paired stage 2 | s6a | TIES merge |
-|---|---:|---:|---:|---:|
-| Held-out (300) | 29.7% | 179/180/178 (59.7%) | 213/211/210 (70.4%) | **232/232/234 (77.6%)** |
-| Fresh (300) | 43.6% | 219/219/219 (73.0%) | 238/239/237 (79.3%) | **271/271/269 (90.1%)** |
-| Generated seed 7 (70) | 34.3% | 44/43/43 (61.9%) | 49/49/49 (70.0%) | **63/64/62 (90.0%)** |
+| Split | Base mean | Stage 2 reference | Paired s6a60 | TIES merge | Merge lane screen (seed 1) |
+|---|---:|---:|---:|---:|---:|
+| Held-out (300) | 29.7% | 179/180/178 (59.7%) | 233/231/230 (77.1%) | **280/280/280 (93.3%)** | 281 (93.7%) |
+| Fresh (300) | 43.6% | 219/219/219 (73.0%) | 266/271/270 (89.7%) | **276/275/275 (91.8%)** | 280 (93.3%) |
+| Generated seed 7 (70) | 34.3% | 44/43/43 (61.9%) | 62/63/62 (89.0%) | **64/63/64 (91.0%)** | 64 (91.4%) |
 
-The independent greedy rerun measured held-out 232/234/233, fresh 271/270/271, generated seed 7 63/64/63. The gate recorded zero fabricated citations. The independent audit found zero direct training overlaps across ingredient data and one fresh gold URL as an incidental link in a Ruff search snippet shared by s6a and mix2.
+Correct `not stated` counts by seed were held-out 65/65/65 of 66 (s6a60 58/58/59), fresh 63/61/63 of 66 (s6a60 66/65/66), generated seed 7 16/16/16 of 17 (s6a60 16/16/16). Mean tool calls were held-out 3.05, fresh 3.00, generated seed 7 3.27. The gate recorded 0 fabricated citations. The independent verifier found zero direct overlaps in training questions, read or cited gold URLs, gold spans, or releases. Its GRPO4 audit found one fresh gold URL inside a training-web snippet in a row-selection episode. The GRPO4 training rollouts were clean.
 
-Correct abstentions on absent-gold questions were held-out 59/58/59 of 66 versus 64 of 66 for s6a, fresh 65/65/66 of 66 versus 66 of 66 for s6a.
+Against s6a60, fresh wrong answers on answerable items rose from 3.3 to 8.3 and turn-cap hits rose from 2.3 to 6.3 per seed. Correct fresh abstentions dropped by 3.3 per seed. 14/300 fresh replies in the audited seed put a sentence before `Answer:`. The grader accepted this format.
 
-General capability measurements used the same samples for the base and the merge.
+All general capability scores were within the base model's 95% Wilson intervals.
 
 | Benchmark | Base (%) | Base 95% Wilson CI (%) | TIES merge (%) |
 |---|---:|---:|---:|
-| IFEval strict | 86.3 | 82.0–89.8 | 85.0 |
-| IFEval loose | 88.3 | 84.2–91.5 | 88.3 |
-| MMLU-Pro | 66.8 | 62.6–70.8 | 65.4 |
-| GSM8K | 94.2 | 91.8–95.9 | 93.6 |
-| BFCL | 96.5 | 93.0–98.3 | 96.5 |
+| IFEval strict | 86.0 | 81.6–89.5 | 85.0 |
+| IFEval loose | 88.3 | 84.2–91.5 | 87.7 |
+| MMLU-Pro | 66.6 | 62.4–70.6 | 66.0 |
+| GSM8K | 93.8 | 91.3–95.6 | 93.2 |
+| BFCL | 96.5 | 93.0–98.3 | 97.0 |
 <!-- /merge-release:results -->
 
 ## Reproduce
 
+When `MODEL` is unset, `finetune.eval_command` scores the base model. To score the submitted checkpoint, run:
+
 ```bash
+MODEL=$(hf download Aadir88/qwen3-4b-web-research-grpo --revision REV_MODEL_TBD)
 EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=REV_DATASET_TBD \
-  bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL"
+  bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-Qwen/Qwen3-4B-Instruct-2507}"
 ```
 
 Image: `public.ecr.aws/whitecircle/halo:hopper-1.3.1` (`docker pull public.ecr.aws/whitecircle/halo:hopper-1.3.1`). `judge-eval` installs vLLM 0.32.0 into the container if it is missing and serves the model with this launch line (`examples/grpo/environmental/web_research/run.sh:98-99`):
@@ -61,7 +68,7 @@ vllm serve "$MODEL" --host 127.0.0.1 --port 8000 --dtype auto \
   --max-model-len 32768 --enable-auto-tool-choice --tool-call-parser hermes
 ```
 
-Use `MODEL=Qwen/Qwen3-4B-Instruct-2507` for the base. For the checkpoint, use the local snapshot from `hf download Aadir88/qwen3-4b-web-research-grpo --revision REV_MODEL_TBD`. The script verifies the snapshot bundle hashes and uses vLLM 0.32.0 on one H100 in the public Halo hopper 1.3.1 image. Use `--fresh-seed N` to generate an additional split from the bundled release pack. The stage-1 recipe is `competition/stage1-grpo.yaml` and consumes the bundle's `stage1/train.jsonl` and `stage1/train_pages.jsonl`. The stage-2 recipe consumes selected hard-train trajectories.
+The script verifies the snapshot bundle hashes and uses vLLM 0.32.0 on one H100 in the public Halo hopper 1.3.1 image. Use `--fresh-seed N` to generate an additional split from the bundled release pack. The stage-1 recipe is `competition/stage1-grpo.yaml` and consumes the bundle's `stage1/train.jsonl` and `stage1/train_pages.jsonl`. The stage-2 recipe consumes selected hard-train trajectories.
 
 ## Platforms used
 
