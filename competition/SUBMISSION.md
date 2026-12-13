@@ -40,7 +40,7 @@ Correct `not stated` counts by seed were held-out 65/65/65 of 66 (s6a60 58/58/59
 
 Against s6a60, fresh wrong answers on answerable items rose from 3.3 to 8.3 and turn-cap hits rose from 2.3 to 6.3 per seed. Correct fresh abstentions dropped by 3.3 per seed. 14/300 fresh replies in the audited seed put a sentence before `Answer:`. The grader accepted this format.
 
-All general capability scores were within the base model's 95% Wilson intervals.
+All general capability scores were within the base model's 95% Wilson intervals. [The general check](../examples/grpo/environmental/web_research/general_check/README.md) pins each dataset revision and the 1,500 item IDs (IFEval 300, MMLU-Pro 500, GSM8K 500, BFCL v3 200).
 
 | Benchmark | Base (%) | Base 95% Wilson CI (%) | TIES merge (%) |
 |---|---:|---:|---:|
