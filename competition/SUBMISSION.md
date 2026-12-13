@@ -2,7 +2,7 @@
 
 - Track — `ft-hf`. Best-use tracks — Modal, Firecrawl, OpenRouter.
 - Base model — `Qwen/Qwen3-4B-Instruct-2507`. Merged checkpoint — [Aadir88/qwen3-4b-web-research-grpo](https://huggingface.co/Aadir88/qwen3-4b-web-research-grpo), revision `b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc`.
-- Team lead — @AAdityaisme. Public fork branch — [`AAdityaisme/halo@feat/final-merge`](https://github.com/AAdityaisme/halo/tree/feat/final-merge).
+- Team lead — @AAdityaisme. Public fork branch — [`AAdityaisme/halo@feat/final-submission`](https://github.com/AAdityaisme/halo/tree/feat/final-submission).
 - Deadline — December 13, 11:59 PM PT.
 
 ## What changed
