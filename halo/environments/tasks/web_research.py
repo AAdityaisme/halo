@@ -1,7 +1,8 @@
 """A research agent graded on what it read: full credit for a right answer only when every page it cites was opened
 and one holds the row's gold span, ``unsourced_credit`` (half) for a right answer it cannot source, a penalty for a
 wrong one and for a cited URL no tool returned, and a price on every tool call. A row whose gold is ``not stated``
-credits an abstention. Runs on live search or on a frozen web snapshot."""
+credits an abstention; ``abstention_penalty`` (default 0) charges one on an answerable row. Runs on live search or
+on a frozen web snapshot."""
 
 import re
 from dataclasses import asdict, dataclass
@@ -170,7 +171,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
     """``web_snapshot`` (a pages file such as ``train_pages.jsonl``) swaps live search for the frozen web, so training
     and a rerun hit no paid API and see the same pages."""
 
-    SHAPING_COMPONENTS = ("wrong_answer", "fabrication", "tool_cost")
+    SHAPING_COMPONENTS = ("wrong_answer", "abstention", "fabrication", "tool_cost")
     DEFAULT_TOOL_SUCCESS_REWARD = 0.0
     DEFAULT_MAX_TURNS = 6
     requires_answer = True
@@ -183,6 +184,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
         fabrication_penalty: float = 0.6,
         tool_call_price: float = 0.02,
         unsourced_credit: float = 0.5,
+        abstention_penalty: float = 0.0,
         system_prompt: str | None = None,
         **kwargs: Any,
     ) -> None:
@@ -194,6 +196,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
             fabrication_penalty=fabrication_penalty,
             tool_call_price=tool_call_price,
             unsourced_credit=unsourced_credit,
+            abstention_penalty=abstention_penalty,
         )
         if web_snapshot is not None and search_backend is not None:
             raise ValueError("web_research: set web_snapshot (the frozen web) or search_backend (live), not both")
@@ -208,6 +211,7 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
         self.fabrication_penalty = fabrication_penalty
         self.tool_call_price = tool_call_price
         self.unsourced_credit = unsourced_credit
+        self.abstention_penalty = abstention_penalty
 
     def verify_backend(self) -> None:
         """Also reads the frozen web, so a missing snapshot fails the launch and not every tool call."""
@@ -238,10 +242,12 @@ class WebResearchEnvironment(NativeToolUseEnvironment):
         )
         trajectory.info[RESEARCH_KEY] = asdict(verdict)
         answered_wrong = completed and not verdict.correct and not verdict.abstained
+        abstained_wrongly = completed and not verdict.correct and verdict.abstained
         return EpisodeGrade(
             1.0 if verdict.supported else self.unsourced_credit if verdict.correct else 0.0,
             {
                 "wrong_answer": -self.wrong_answer_penalty if answered_wrong else 0.0,
+                "abstention": -self.abstention_penalty if abstained_wrongly else 0.0,
                 "fabrication": -self.fabrication_penalty if verdict.fabricated_citations else 0.0,
                 "tool_cost": -self.tool_call_price * verdict.tool_calls,
             },

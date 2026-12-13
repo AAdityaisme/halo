@@ -125,6 +125,34 @@ async def test_the_grade_prices_what_the_agent_read_not_only_what_it_answered(
     assert {key: info["research"][key] for key in verdict} == verdict
 
 
+@pytest.mark.parametrize(
+    ("answer", "policy", "reward"),
+    [
+        pytest.param("1887 to 1889", [SEARCH, chat_reply(answer="Answer: unknown")], -0.25 - 0.02, id="answerable"),
+        pytest.param("not stated", [SEARCH, chat_reply(answer="Answer: unknown")], 1.0 - 0.02, id="absent"),
+        pytest.param(
+            "1887 to 1889",
+            [SEARCH, READ, chat_reply(answer=f"Answer: 1901\nSources: {EIFFEL}")],
+            -0.25 - 2 * 0.02,
+            id="wrong-answer-unchanged",
+        ),
+    ],
+)
+async def test_the_abstention_penalty_prices_an_abstention_on_an_answerable_row_like_a_wrong_answer(
+    snapshot, monkeypatch, answer, policy, reward
+):
+    env = build_environment("web_research", {"web_snapshot": snapshot, "abstention_penalty": 0.25})
+    monkeypatch.setattr(eval_runner, "chat_completion", scripted_chat(policy))
+    row = {**QUESTION, "context": {**QUESTION["context"], "answer": answer}}
+
+    results = await eval_runner.collect_results(
+        env, [row], client=object(), rollout=RolloutConfig(model_name="policy", max_tokens=256)
+    )
+
+    [[sample]] = [result["samples"] for result in results]
+    assert sample["reward"] == pytest.approx(reward)
+
+
 async def test_the_answer_only_ablation_pays_a_right_answer_in_full_whatever_it_cites(snapshot, monkeypatch):
     kwargs = {"web_snapshot": snapshot, "unsourced_credit": 1.0, "fabrication_penalty": 0.0}
     env = build_environment("web_research", kwargs)

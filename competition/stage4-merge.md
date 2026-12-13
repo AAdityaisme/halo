@@ -119,6 +119,19 @@ modal_run competition/modal_luffy8.py --stage train --steps 16 --save-steps 8 \
 
 The launcher overrides the stage-1 config to use the stage-2 merge, hard training web, one off-policy member per group of eight when all policy rollouts score at most zero and a trace is available, learning rate `5e-7`, beta 0, and checkpoint saves at steps 8 and 16. The inherited training seed is 7. Use `luffy8-2026-12-13/train/checkpoint-8`.
 
+### Optional GRPO4 from s6a
+
+The [GRPO4 recipe](stage4-grpo.md#stage-4b-grpo-from-synth6-s6a-with-an-abstention-neutral-reward) uses seed 7, the stage-1 config with temperature 1.0, learning rate `5e-7`, beta `0.01`, and `abstention_penalty: 0.25`. The launcher starts from the s6a checkpoint and stops at the 32-minute deadline or if the reward or abstention guard trips. Copy the s6a output to the optional ingredient's original initialization path, or pass its equivalent training output directly.
+
+```bash
+export GRPO4_TRAIN="$HARD/stage3/grpo4/s6a-train.jsonl"
+modal_run competition/modal_grpo4.py --stage train-s6a --steps 24 --save-steps 8 \
+  --init /mnt/halo/synth6-2026-12-13/s6a/merged --abstention-penalty 0.25 --abstain-max 0.74 \
+  --deadline-min 32 --train-sha256 288742fb30b94b4b37d7c5953b6db0f880c3e7bf3466134f234852183867e45a
+```
+
+Use `grpo4-2026-12-13/train-s6a/checkpoint-8` for the optional `ties-s6a45-g425-r7m215-l815` merge. Its weights are 0.45 s6a, 0.25 GRPO4 checkpoint 8, 0.15 ReST mix2, and 0.15 LUFFY checkpoint 8, with the same anchor, density and scale as the staged winner.
+
 ## Stage 4 · TIES and evaluation
 
 ```bash
@@ -162,3 +175,14 @@ b311b969dd2809ba5fcf5d557dd0d1c1d339117eec7040c0bb490b3d366d2fab  synth6-2026-12
 73cb484614cab2e37a9b5fd090eda6931a8955ff31738da6784a3b533b457f28  merge5-2026-12-13/ties-s6a60-r7m220-l820/model-00001-of-00002.safetensors
 d5426dd6629202faf9420db37ae76219f2d624a113b9f1c65e09631cfa0e4530  merge5-2026-12-13/ties-s6a60-r7m220-l820/model-00002-of-00002.safetensors
 ```
+
+
+## Switch the staged candidate
+
+Update [merge-release.json](merge-release.json) with the selected candidate's measured counts and recipe. Refresh the model card, submission writeup, and manifest from the same data.
+
+```bash
+python competition/render_merge_release.py "$HOME/work/halo-or-fc/publish-stage/merge-model/README.md"
+```
+
+After replacing the staged weights, regenerate the model SHA-256 manifest and compare against the selected candidate's Modal listing. The weight digests above document the original staged winner.

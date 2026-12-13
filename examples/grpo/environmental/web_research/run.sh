@@ -158,7 +158,7 @@ case "$step" in
   rft-sample)  # (image) MODEL TRAIN_ROWS: sample 8 times per hard training item with the judge scaffold.
     model=${1:?model} rows=${2:?training rows}
     SEEDS=7
-    EVAL_ARGS="--temperature 1.0 --num_samples 8 --id_field question"
+    EVAL_ARGS="--temperature ${RFT_TEMPERATURE:-1.0} --num_samples 8 --id_field question"
     serve "$model"
     eval_split "$model" http://127.0.0.1:8000/v1 rft train "$rows" "$D/train_pages.jsonl"
     ;;

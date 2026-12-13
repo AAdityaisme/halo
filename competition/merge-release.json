@@ -1,0 +1,26 @@
+{
+  "candidate": "ties-s6a60-r7m220-l820",
+  "ingredients": {
+    "s6a": 0.60,
+    "ReST mix2": 0.20,
+    "LUFFY checkpoint 8": 0.20
+  },
+  "judge_seconds": 603.8,
+  "splits": {
+    "held-out": {"size": 300, "base": 0.297, "stage2": [179, 180, 178], "s6a": [213, 211, 210], "merge": [232, 232, 234], "verified": [232, 234, 233]},
+    "fresh": {"size": 300, "base": 0.436, "stage2": [219, 219, 219], "s6a": [238, 239, 237], "merge": [271, 271, 269], "verified": [271, 270, 271]},
+    "generated seed 7": {"size": 70, "base": 0.343, "stage2": [44, 43, 43], "s6a": [49, 49, 49], "merge": [63, 64, 62], "verified": [63, 64, 63]}
+  },
+  "general": {
+    "IFEval strict": [86.3, 82.0, 89.8, 85.0],
+    "IFEval loose": [88.3, 84.2, 91.5, 88.3],
+    "MMLU-Pro": [66.8, 62.6, 70.8, 65.4],
+    "GSM8K": [94.2, 91.8, 95.9, 93.6],
+    "BFCL": [96.5, 93.0, 98.3, 96.5]
+  },
+  "absent": {
+    "held-out": {"merge": [59, 58, 59], "s6a": 64},
+    "fresh": {"merge": [65, 65, 66], "s6a": 66}
+  },
+  "audit": "The gate recorded zero fabricated citations. The independent audit found zero direct training overlaps across ingredient data and one fresh gold URL as an incidental link in a Ruff search snippet shared by s6a and mix2."
+}

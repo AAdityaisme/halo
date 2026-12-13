@@ -26,6 +26,7 @@ SOURCES = {
     "rest7-mix2": MOUNT / "checkpoints/rest7-2026-12-13-mix2/merged",
     "stage3": MOUNT / "checkpoints/stage3-2026-12-13/merged",
     "luffy8-c8": MOUNT / "luffy8-2026-12-13/train/checkpoint-8",
+    "grpo4-s6a-c8": MOUNT / "grpo4-2026-12-13/train-s6a/checkpoint-8",
 }
 RECIPE = "examples/grpo/environmental/web_research/run.sh"
 GPU_USD_PER_SECOND = 0.001192 + 8 * 0.0000131 + 32 * 0.00000222
@@ -59,6 +60,13 @@ CANDIDATES = {
     "ties-s6a60-r7m220-l820": (
         "ties",
         {"s6a": 0.6, "rest7-mix2": 0.2, "luffy8-c8": 0.2},
+        {"density": 0.5, "scale": 1.0, "base": "ckpt150"},
+    ),
+    "wise-s6a-g4s6a-a50": ("linear", {"s6a": 0.5, "grpo4-s6a-c8": 0.5}, {}),
+    "wise-s6a-g4s6a-a30": ("linear", {"s6a": 0.7, "grpo4-s6a-c8": 0.3}, {}),
+    "ties-s6a45-g425-r7m215-l815": (
+        "ties",
+        {"s6a": 0.45, "grpo4-s6a-c8": 0.25, "rest7-mix2": 0.15, "luffy8-c8": 0.15},
         {"density": 0.5, "scale": 1.0, "base": "ckpt150"},
     ),
 }
@@ -152,7 +160,7 @@ def judge(stage: str, labels: list[str], seeds: list[int], fresh_seed: int, exam
 
 
 @app.local_entrypoint()
-def main(stage: str, names: str = "", stage_dir: str = "") -> None:
+def main(stage: str, names: str = "", stage_dir: str = "", fresh_seed: int = 0, baseline: str = "stage2") -> None:
     chosen = names.split(",") if names else list(CANDIDATES)
     print(f"{stage} {chosen}", flush=True)
     if stage == "merge":
@@ -164,10 +172,10 @@ def main(stage: str, names: str = "", stage_dir: str = "") -> None:
     timeout = TIMEOUTS[stage]
     print(f"{stage} timeout ceiling ${timeout * GPU_USD_PER_SECOND:.2f}", flush=True)
     if stage == "smoke":
-        judge.with_options(timeout=timeout).remote(stage_dir or "smoke", chosen[:1], [1], 0, 8)
+        judge.with_options(timeout=timeout).remote(stage_dir or "smoke", chosen[:1], [1], fresh_seed, 8)
     elif stage == "screen":
-        judge.with_options(timeout=timeout).remote(stage_dir or "screen", chosen, [1], 0, 0)
+        judge.with_options(timeout=timeout).remote(stage_dir or "screen", chosen, [1], fresh_seed, 0)
     elif stage == "gate":
-        judge.with_options(timeout=timeout).remote(stage_dir or f"gate-{chosen[0]}", ["stage2", *chosen], [1, 2, 3], 7, 0)
+        judge.with_options(timeout=timeout).remote(stage_dir or f"gate-{chosen[0]}", [baseline, *chosen], [1, 2, 3], 7, 0)
     else:
         raise ValueError(f"Unknown stage {stage}")
