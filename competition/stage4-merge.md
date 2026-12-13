@@ -4,7 +4,7 @@ Use the public Halo hopper 1.3.1 image for evaluation and the launchers below fo
 
 ## Inputs and stage 1
 
-Set `DATASET_REVISION` to the released dataset commit, staged as `REV_DATASET_TBD`. Set `MODEL_REVISION` to the released model commit, staged as `REV_MODEL_TBD`.
+Set `DATASET_REVISION` to the released dataset commit, staged as `061cb0f20e216d448cea9dda136915a9ece4a818`. Set `MODEL_REVISION` to the released model commit, staged as `b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc`.
 
 ```bash
 export HARD=$(hf download Aadir88/halo-web-research-hard --repo-type dataset --revision "$DATASET_REVISION")

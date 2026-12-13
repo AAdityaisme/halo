@@ -1,7 +1,7 @@
 # Grounded web research with Qwen3-4B
 
 - Track — `ft-hf`. Best-use tracks — Modal, Firecrawl, OpenRouter.
-- Base model — `Qwen/Qwen3-4B-Instruct-2507`. Merged checkpoint — [Aadir88/qwen3-4b-web-research-grpo](https://huggingface.co/Aadir88/qwen3-4b-web-research-grpo), revision `REV_MODEL_TBD`.
+- Base model — `Qwen/Qwen3-4B-Instruct-2507`. Merged checkpoint — [Aadir88/qwen3-4b-web-research-grpo](https://huggingface.co/Aadir88/qwen3-4b-web-research-grpo), revision `b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc`.
 - Team lead — @AAdityaisme. Public fork branch — [`AAdityaisme/halo@feat/final-merge`](https://github.com/AAdityaisme/halo/tree/feat/final-merge).
 - Deadline — December 13, 11:59 PM PT.
 
@@ -56,8 +56,8 @@ All general capability scores were within the base model's 95% Wilson intervals.
 When `MODEL` is unset, `finetune.eval_command` scores the base model. To score the submitted checkpoint, run:
 
 ```bash
-MODEL=$(hf download Aadir88/qwen3-4b-web-research-grpo --revision REV_MODEL_TBD)
-EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=REV_DATASET_TBD \
+MODEL=$(hf download Aadir88/qwen3-4b-web-research-grpo --revision b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc)
+EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=061cb0f20e216d448cea9dda136915a9ece4a818 \
   bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-Qwen/Qwen3-4B-Instruct-2507}"
 ```
 
