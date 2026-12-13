@@ -1,8 +1,8 @@
 # Grounded web research with Qwen3-4B
 
 - Track — `ft-hf`. Best-use tracks — Modal, Firecrawl, OpenRouter.
-- Base model — `Qwen/Qwen3-4B-Instruct-2507`. Candidate — `rft-2026-12-11/merged` on Modal.
-- Team lead — TODO @github-handle. Public fork branch — TODO.
+- Base model — `Qwen/Qwen3-4B-Instruct-2507`. Candidate — [`Aadir88/qwen3-4b-web-research-grpo`](https://huggingface.co/Aadir88/qwen3-4b-web-research-grpo) at revision `412d89dd9ee2cfbc6159230b44bf643040b6b862` (stage-2 merge of `rft-2026-12-11/merged`).
+- Team lead — @AAdityaisme. Public fork branch — [`AAdityaisme/halo@feat/final-submission`](https://github.com/AAdityaisme/halo/tree/feat/final-submission).
 - Deadline — December 13, 11:59 PM PT.
 
 ## What changed
@@ -44,11 +44,11 @@ Base and stage 2 ran in one job on the same fixed samples. Stage 1 ran in an ear
 ## Reproduce
 
 ```bash
-EVAL_DATASET=AAdityaisme/halo-web-research-hard EVAL_REVISION=TODO-dataset-revision \
+EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=44bfb5551faba09bef90c60fa46145e0e69b55cf \
   bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL"
 ```
 
-Use `MODEL=Qwen/Qwen3-4B-Instruct-2507` for the base. For the checkpoint, use the local snapshot from `hf download AAdityaisme/qwen3-4b-web-research-grpo --revision TODO-rft-model-revision`. The script verifies the snapshot bundle hashes and uses vLLM 0.32.0 on one H100 in the public Halo hopper 1.3.1 image. Use `--fresh-seed N` to generate an additional split from the bundled release pack. The stage-1 recipe is `competition/stage1-grpo.yaml` and consumes the bundle's `stage1/train.jsonl` and `stage1/train_pages.jsonl`. The stage-2 recipe consumes selected hard-train trajectories.
+Use `MODEL=Qwen/Qwen3-4B-Instruct-2507` for the base. For the checkpoint, use the local snapshot from `hf download Aadir88/qwen3-4b-web-research-grpo --revision 412d89dd9ee2cfbc6159230b44bf643040b6b862`. The script verifies the snapshot bundle hashes and uses vLLM 0.32.0 on one H100 in the public Halo hopper 1.3.1 image. Use `--fresh-seed N` to generate an additional split from the bundled release pack. The stage-1 recipe is `competition/stage1-grpo.yaml` and consumes the bundle's `stage1/train.jsonl` and `stage1/train_pages.jsonl`. The stage-2 recipe consumes selected hard-train trajectories.
 
 ## Platforms used
 

@@ -292,7 +292,7 @@ PY
     label=${2:-$(basename "$model")}
     started=$SECONDS
     sums=$(realpath "$HERE/hard-bundle.sha256")
-    [ -f "$HARD/SHA256SUMS" ] || hf download "${EVAL_DATASET:-AAdityaisme/halo-web-research-hard}" \
+    [ -f "$HARD/SHA256SUMS" ] || hf download "${EVAL_DATASET:-Aadir88/halo-web-research-hard}" \
       --repo-type dataset --revision "${EVAL_REVISION:?set EVAL_REVISION to the pinned commit}" --local-dir "$HARD"
     (cd "$HARD" && sha256sum --check --quiet -) <"$sums"
     export WEB_RESEARCH_DATA=$HARD WEB_RESEARCH_HARD=$HARD SEEDS=${seeds:-$SEEDS}
