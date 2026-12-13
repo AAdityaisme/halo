@@ -48,6 +48,13 @@ EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=44bfb5551faba09bef90c6
   bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL"
 ```
 
+Image: `public.ecr.aws/whitecircle/halo:hopper-1.3.1` (`docker pull public.ecr.aws/whitecircle/halo:hopper-1.3.1`). `judge-eval` installs vLLM 0.32.0 into the container if it is missing and serves the model with this launch line (`examples/grpo/environmental/web_research/run.sh:98-99`):
+
+```bash
+vllm serve "$MODEL" --host 127.0.0.1 --port 8000 --dtype auto \
+  --max-model-len 32768 --enable-auto-tool-choice --tool-call-parser hermes
+```
+
 Use `MODEL=Qwen/Qwen3-4B-Instruct-2507` for the base. For the checkpoint, use the local snapshot from `hf download Aadir88/qwen3-4b-web-research-grpo --revision 412d89dd9ee2cfbc6159230b44bf643040b6b862`. The script verifies the snapshot bundle hashes and uses vLLM 0.32.0 on one H100 in the public Halo hopper 1.3.1 image. Use `--fresh-seed N` to generate an additional split from the bundled release pack. The stage-1 recipe is `competition/stage1-grpo.yaml` and consumes the bundle's `stage1/train.jsonl` and `stage1/train_pages.jsonl`. The stage-2 recipe consumes selected hard-train trajectories.
 
 ## Platforms used
