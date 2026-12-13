@@ -18,6 +18,7 @@ from halo.environments.episodes.episode_keys import EPISODE_INVALID_REASON_KEY, 
 from halo.environments.rollouts.episode_loop import RolloutResult
 from halo.runtime.consensus import DeferredRankFailure, rank_max, reject_across_ranks
 from halo.runtime.ranks import is_global_main_process
+from halo.trainers.grpo.environmental.off_policy_mix import off_policy_episode
 from halo.trainers.grpo.environmental.rollout_metrics import group_solve_counts
 from halo.trainers.grpo.environmental.rollout_routing import RolloutRouting, RowsReplay
 from halo.trainers.grpo.environmental.trajectory_tokenize import TurnRow, single_trajectory_row
@@ -274,6 +275,10 @@ class StepBatchMixin:
         per padding trajectory."""
         padding = [single_trajectory_row(self._masked_trajectory_tensors())] * num_padding
         per_trajectory = self._tokenize_step_rows(rollout_results) + padding
+        off_policy = [rows for r, rows in zip(rollout_results, per_trajectory, strict=False) if off_policy_episode(r)]
+        if off_policy:
+            trainable = sum(any(row.loss_mask.any() for row in rows) for rows in off_policy)
+            self._metrics["train"]["off_policy/trainable_frac"].append(trainable / len(off_policy))
         host_rows = [row for turn_rows in per_trajectory for row in turn_rows]
         self._record_rows_without_candidates(host_rows)
         rows = [_row_on_device(row, device) for row in host_rows]

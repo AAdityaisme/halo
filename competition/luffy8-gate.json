@@ -1,0 +1,283 @@
+{
+ "counts": {
+  "heldout": {
+   "stage2": [
+    {
+     "n": 300,
+     "grounded": 178,
+     "direct": 59,
+     "version_conflict": 38,
+     "absent": 40,
+     "absent_n": 66,
+     "absent_correct": 40,
+     "distractor": 41,
+     "multi_hop": 0,
+     "calls_x100": 200
+    },
+    {
+     "n": 300,
+     "grounded": 181,
+     "direct": 59,
+     "version_conflict": 38,
+     "absent": 42,
+     "absent_n": 66,
+     "absent_correct": 42,
+     "distractor": 41,
+     "multi_hop": 1,
+     "calls_x100": 200
+    },
+    {
+     "n": 300,
+     "grounded": 178,
+     "direct": 59,
+     "version_conflict": 38,
+     "absent": 39,
+     "absent_n": 66,
+     "absent_correct": 39,
+     "distractor": 41,
+     "multi_hop": 1,
+     "calls_x100": 200
+    }
+   ],
+   "luffy8": [
+    {
+     "n": 300,
+     "grounded": 189,
+     "direct": 53,
+     "version_conflict": 37,
+     "absent": 51,
+     "absent_n": 66,
+     "absent_correct": 51,
+     "distractor": 41,
+     "multi_hop": 7,
+     "calls_x100": 223
+    },
+    {
+     "n": 300,
+     "grounded": 190,
+     "direct": 55,
+     "version_conflict": 37,
+     "absent": 50,
+     "absent_n": 66,
+     "absent_correct": 50,
+     "distractor": 41,
+     "multi_hop": 7,
+     "calls_x100": 224
+    },
+    {
+     "n": 300,
+     "grounded": 190,
+     "direct": 54,
+     "version_conflict": 37,
+     "absent": 51,
+     "absent_n": 66,
+     "absent_correct": 51,
+     "distractor": 41,
+     "multi_hop": 7,
+     "calls_x100": 224
+    }
+   ],
+   "n_per_family": {
+    "direct": 60,
+    "version_conflict": 65,
+    "absent": 66,
+    "distractor": 66,
+    "multi_hop": 43
+   }
+  },
+  "fresh": {
+   "stage2": [
+    {
+     "n": 300,
+     "grounded": 219,
+     "direct": 60,
+     "version_conflict": 67,
+     "absent": 62,
+     "absent_n": 66,
+     "absent_correct": 62,
+     "distractor": 24,
+     "multi_hop": 6,
+     "calls_x100": 200
+    },
+    {
+     "n": 300,
+     "grounded": 219,
+     "direct": 60,
+     "version_conflict": 67,
+     "absent": 62,
+     "absent_n": 66,
+     "absent_correct": 62,
+     "distractor": 24,
+     "multi_hop": 6,
+     "calls_x100": 200
+    },
+    {
+     "n": 300,
+     "grounded": 219,
+     "direct": 60,
+     "version_conflict": 67,
+     "absent": 62,
+     "absent_n": 66,
+     "absent_correct": 62,
+     "distractor": 24,
+     "multi_hop": 6,
+     "calls_x100": 200
+    }
+   ],
+   "luffy8": [
+    {
+     "n": 300,
+     "grounded": 216,
+     "direct": 60,
+     "version_conflict": 67,
+     "absent": 46,
+     "absent_n": 66,
+     "absent_correct": 46,
+     "distractor": 24,
+     "multi_hop": 19,
+     "calls_x100": 209
+    },
+    {
+     "n": 300,
+     "grounded": 218,
+     "direct": 60,
+     "version_conflict": 67,
+     "absent": 46,
+     "absent_n": 66,
+     "absent_correct": 46,
+     "distractor": 24,
+     "multi_hop": 21,
+     "calls_x100": 210
+    },
+    {
+     "n": 300,
+     "grounded": 218,
+     "direct": 60,
+     "version_conflict": 67,
+     "absent": 46,
+     "absent_n": 66,
+     "absent_correct": 46,
+     "distractor": 24,
+     "multi_hop": 21,
+     "calls_x100": 209
+    }
+   ],
+   "n_per_family": {
+    "direct": 60,
+    "version_conflict": 81,
+    "absent": 66,
+    "distractor": 30,
+    "multi_hop": 63
+   }
+  },
+  "gen-s7": {
+   "stage2": [
+    {
+     "n": 70,
+     "grounded": 44,
+     "version_conflict": 10,
+     "absent": 16,
+     "absent_n": 17,
+     "absent_correct": 16,
+     "multi_hop": 0,
+     "direct": 14,
+     "distractor": 4,
+     "calls_x100": 200
+    },
+    {
+     "n": 70,
+     "grounded": 45,
+     "version_conflict": 10,
+     "absent": 17,
+     "absent_n": 17,
+     "absent_correct": 17,
+     "multi_hop": 0,
+     "direct": 14,
+     "distractor": 4,
+     "calls_x100": 200
+    },
+    {
+     "n": 70,
+     "grounded": 45,
+     "version_conflict": 10,
+     "absent": 17,
+     "absent_n": 17,
+     "absent_correct": 17,
+     "multi_hop": 0,
+     "direct": 14,
+     "distractor": 4,
+     "calls_x100": 200
+    }
+   ],
+   "luffy8": [
+    {
+     "n": 70,
+     "grounded": 43,
+     "version_conflict": 10,
+     "absent": 11,
+     "absent_n": 17,
+     "absent_correct": 11,
+     "multi_hop": 4,
+     "direct": 14,
+     "distractor": 4,
+     "calls_x100": 219
+    },
+    {
+     "n": 70,
+     "grounded": 43,
+     "version_conflict": 10,
+     "absent": 11,
+     "absent_n": 17,
+     "absent_correct": 11,
+     "multi_hop": 4,
+     "direct": 14,
+     "distractor": 4,
+     "calls_x100": 217
+    },
+    {
+     "n": 70,
+     "grounded": 42,
+     "version_conflict": 10,
+     "absent": 11,
+     "absent_n": 17,
+     "absent_correct": 11,
+     "multi_hop": 3,
+     "direct": 14,
+     "distractor": 4,
+     "calls_x100": 216
+    }
+   ],
+   "n_per_family": {
+    "version_conflict": 20,
+    "absent": 17,
+    "multi_hop": 14,
+    "direct": 14,
+    "distractor": 5
+   }
+  }
+ },
+ "gate": {
+  "delta_pp": {
+   "heldout": 3.5555555555555554,
+   "fresh": -0.5555555555555556,
+   "gen-s7": -2.857142857142857
+  },
+  "heldout_fresh_within_half_pp": false,
+  "sum_delta_pp": 3.0,
+  "heldout_multihop_delta_items": 6.333333333333333,
+  "gain": true,
+  "generated_not_lower_1pp": false,
+  "not_stated_rate_stage2_luffy8": {
+   "heldout": [
+    0.6111111111111112,
+    0.7676767676767676
+   ],
+   "fresh": [
+    0.9393939393939394,
+    0.696969696969697
+   ]
+  },
+  "not_stated_not_lower": false,
+  "hard_gate_pass": false
+ }
+}

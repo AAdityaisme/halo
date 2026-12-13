@@ -39,6 +39,7 @@ from halo.trainers.grpo.environmental.environmental_rules import (
 from halo.trainers.grpo.environmental.loss.centered_scoring import ScoreCenteringMixin
 from halo.trainers.grpo.environmental.loss.importance_sampling import ImportanceSamplingMixin
 from halo.trainers.grpo.environmental.loss.loss_forward_weights import LossForwardImportanceMixin
+from halo.trainers.grpo.environmental.off_policy_mix import load_off_policy_traces, mix_off_policy
 from halo.trainers.grpo.environmental.packed_rounds import PackedMicrobatchMixin
 from halo.trainers.grpo.environmental.reasoning import ReasoningBudgetMixin, reasoning_token_counts
 from halo.trainers.grpo.environmental.rollout_metrics import RolloutMetricsMixin
@@ -146,6 +147,9 @@ class DistributedAsyncEnvironmentalGRPOTrainer(
         self.pad_token_id = self._tokenizer.pad_token_id
         self.eos_token_id = self._tokenizer.eos_token_id
         self._batch_errors = BatchBuildFence()
+        self._off_policy_traces = (
+            load_off_policy_traces(self.async_config.off_policy_traces) if self.async_config.off_policy_traces else {}
+        )
         # Fail at construction, not mid-training: the tokenize-time overflow check needs a real limit.
         self._context_limit()
         reject_straddling_train_groups(
@@ -295,6 +299,11 @@ class DistributedAsyncEnvironmentalGRPOTrainer(
         rollout_results = self._broadcast_object_from_tp_leader(rollout_results)
         if self._tool_call_watch is not None and self._tool_call_watch.armed:
             self._tool_call_watch.observe(rollout_results)
+        if self._off_policy_traces and mode == "train":
+            rollout_results, mixed = mix_off_policy(rollout_results, self.num_generations, self._off_policy_traces)
+            self._metrics[mode]["off_policy/mixed_group_frac"].append(
+                mixed * self.num_generations / len(rollout_results)
+            )
         # Counted once: the reasoning terms price these and the rollout metrics slice them.
         reasoning_tokens = [reasoning_token_counts(self._tokenizer, r.trajectory) for r in rollout_results]
 

@@ -239,6 +239,14 @@ class AsyncRolloutConfig(
             "See agent-docs/infrastructure/ray.md#pool-sizing."
         },
     )
+    off_policy_traces: str | None = field(
+        default=None,
+        metadata={
+            "help": "LUFFY-style mixed-policy groups (arXiv 2504.14945): a JSONL of verified off-policy episodes, "
+            "one per prompt. A training group whose on-policy members all score <= 0 gets that prompt's episode "
+            "as its last member, trained on one re-tokenized row with no IS ratio or clip. Unset = plain GRPO."
+        },
+    )
     max_concurrent_rollouts: int | None = field(
         default=None,
         metadata={
