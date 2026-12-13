@@ -490,6 +490,13 @@ def check_submission_md(md: str, manifest: dict, repo: Path, ref: str) -> None:
         "7 launch/eval",
         f"SUBMISSION.md vLLM launch line: {launch[0].strip()[:120] if launch else 'missing (no `vllm serve ...` line)'}",
     )
+    branch = ref.removeprefix("refs/heads/")
+    named = sorted(set(re.findall(r"AAdityaisme/halo(?:@|/tree/)([\w./-]+?)[`)\]]", md)))
+    report(
+        "PASS" if named == [branch] else "FAIL",
+        "4 public fork",
+        f"SUBMISSION.md names branch {named or none}; the judged branch is {branch}",
+    )
     command = dig(manifest, "finetune.eval_command") or ""
     local = re.findall(r"(/Users/|/home/|~/|\$HOME|/mnt/|/tmp/|/workspace/)\S*", command)
     report("FAIL" if local else "PASS", "7 launch/eval", f"eval_command local paths: {local or 'none'}")
