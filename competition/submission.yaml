@@ -115,7 +115,7 @@ finetune:
   eval_command: >-
     EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=061cb0f20e216d448cea9dda136915a9ece4a818 bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-$(hf download Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554)}"
   eval_data: "Aadir88/halo-web-research-hard"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/Aadir88/status/2132365426894225622"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
