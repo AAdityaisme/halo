@@ -43,3 +43,7 @@ def test_web_research_easy_split_flags_and_hard_split_passes(split, verdict):
     recomputed = summarize(stored["items"], stored["warning_threshold"])
     assert recomputed["verdict"] == stored["verdict"] == verdict
     assert recomputed["shortcut_ratio"] == pytest.approx(stored["shortcut_ratio"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

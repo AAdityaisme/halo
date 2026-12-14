@@ -92,3 +92,7 @@ def test_loader_rejects_duplicates_and_failed_traces(tmp_path):
     path.write_text(json.dumps(episode("q", reward=-0.2)) + "\n")
     with pytest.raises(ValueError, match="reward"):
         load_off_policy_traces(path)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

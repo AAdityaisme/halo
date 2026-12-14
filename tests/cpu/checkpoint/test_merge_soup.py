@@ -74,3 +74,7 @@ def test_merge_checkpoints_rejects_mismatched_tensors(tmp_path):
         merge_checkpoints(
             tmp_path / "out", {"rft": tmp_path / "rft", "other": tmp_path / "other"}, "linear", {"rft": 1, "other": 0}
         )
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
