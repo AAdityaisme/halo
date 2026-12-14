@@ -111,7 +111,7 @@ finetune:
     uv run --no-project --with 'modal==1.7.0' --with pyyaml modal run competition/modal_merge.py --stage merge --names ties-s6a45-g425-r7m215-l815
   dataset: "Aadir88/halo-web-research-hard"           # where your FULL training dataset is, on HuggingFace
   dataset_code: ["examples/grpo/environmental/web_research/run.sh", "competition/build_rft.py", "competition/build_synth.py", "competition/mix_synth.py", "competition/build_rest.py", "competition/build_luffy8.py", "competition/build_grpo4.py", "competition/build_grpo4_s6a.py"]      # path of the code that generated it
-  generated_with: ["modal: stage-1 Qwen/Qwen3-4B-Instruct-2507 checkpoint-150", "modal: stage-2 RFT checkpoint"]    # models that generated the data, each as "<service>: <model>"
+  generated_with: ["openrouter: meta/muse-ember-1.1:free", "modal: stage-1 Qwen/Qwen3-4B-Instruct-2507 checkpoint-150", "modal: stage-2 RFT checkpoint", "openrouter: nvidia/nemotron-3-ultra-550b-a55b:free"]    # models that generated the data, each as "<service>: <model>"
   eval_command: >-
     EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=061cb0f20e216d448cea9dda136915a9ece4a818 bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-$(hf download Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554)}"
   eval_data: "Aadir88/halo-web-research-hard"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
@@ -124,7 +124,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal: H100 training, sampling, merges and evaluation, $183.77 in December including unsubmitted experiments (examples/grpo/environmental/web_research/modal/launch.py, competition/modal_*.py). Firecrawl: frozen web snapshots and two live-web trials, about 4,000 credits (884 stage-1 snapshot, 2,795 hard snapshot, 211 + 112 live-web trials) (halo/data/sources/firecrawl.py, examples/grpo/environmental/web_research/run.sh). OpenRouter: Nemotron-3 Ultra 550B baseline on the free tier, $0 (examples/grpo/environmental/web_research/run.sh, competition/build_luffy8.py)."          # which partner platforms you used, and for what
+  used: "Modal: H100 training, sampling, merges and evaluation, $183.77 in December including unsubmitted experiments (examples/grpo/environmental/web_research/modal/launch.py, competition/modal_*.py). Firecrawl: frozen web snapshots and two live-web trials, about 4,000 credits (884 stage-1 snapshot, 2,795 hard snapshot, 211 + 112 live-web trials) (halo/data/sources/firecrawl.py, examples/grpo/environmental/web_research/run.sh). OpenRouter: Nemotron-3 Ultra 550B baseline and stage-3 teacher traces, Muse Ember 1.1 stage-1 question writing, all on the free tier, $0 (examples/grpo/environmental/web_research/run.sh, competition/build_luffy8.py)."          # which partner platforms you used, and for what
   url: "https://huggingface.co/spaces/Aadir88/halo-grounded-web-research"           # where to look at what you built, for example a demo
   video: ""
 
