@@ -1,10 +1,8 @@
-"""LUFFY-style mixed-policy groups (arXiv 2504.14945): a verified off-policy episode joins a GRPO group whose
-on-policy members all failed, so the group carries a learning signal.
-
-The episode replaces the group's last member (at most 1 of G). It has no engine token ids, so the trainer's
-single-row fallback re-tokenizes it with tool outputs masked, and with no sampling log-probs its row takes no IS
-ratio; at one iteration per rollout the PPO ratio is exactly 1, so its tokens get the plain ``A * grad log pi``
-gradient, unclipped."""
+"""LUFFY-style mixed-policy groups (arXiv 2504.14945): a verified off-policy episode replaces the last member (at most
+1 of G) of a GRPO group whose on-policy members all failed, so the group carries a learning signal. It has no engine
+token ids, so the single-row fallback re-tokenizes it with tool outputs masked; with no sampling log-probs its row takes
+no IS ratio, and at one iteration per rollout the PPO ratio is exactly 1, so its tokens get the plain
+``A * grad log pi`` gradient, unclipped."""
 
 import json
 from collections.abc import Sequence

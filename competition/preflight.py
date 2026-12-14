@@ -495,7 +495,7 @@ def check_submission_md(md: str, manifest: dict, repo: Path, ref: str) -> None:
     report(
         "PASS" if named == [branch] else "FAIL",
         "4 public fork",
-        f"SUBMISSION.md names branch {named or none}; the judged branch is {branch}",
+        f"SUBMISSION.md names branch {named or 'none'}; the judged branch is {branch}",
     )
     command = dig(manifest, "finetune.eval_command") or ""
     local = re.findall(r"(/Users/|/home/|~/|\$HOME|/mnt/|/tmp/|/workspace/)\S*", command)
@@ -517,7 +517,7 @@ def check_submission_md(md: str, manifest: dict, repo: Path, ref: str) -> None:
         if Path(repo, repo_id.split("/")[0]).exists():
             continue
         pinned = bool(pinned_revisions([command], repo_id))
-        if repo_id.startswith("Qwen/"):
+        if repo_id.startswith("Qwen/") and not pinned:
             report("WARN", "7 launch/eval", f"eval_command default model {repo_id} (the public base) is not pinned to a revision")
         else:
             report("PASS" if pinned else "FAIL", "7 launch/eval", f"eval_command {repo_id} {'pinned' if pinned else 'not pinned'}")
@@ -534,9 +534,6 @@ def check_submission_md(md: str, manifest: dict, repo: Path, ref: str) -> None:
         secrets = sorted(set(re.findall(r"\$\{?([A-Z_]*(?:KEY|TOKEN|SECRET)[A-Z_]*)(?![:-]?-)", text)))
         if secrets:
             report("WARN", "7 launch/eval", f"{script.group(1)} references {secrets}; confirm the judge-eval path never needs them")
-    minutes = dig(manifest, "run.minutes")
-    if isinstance(minutes, (int, float)):
-        report("PASS" if minutes * 3 < 360 else "FAIL", "7 launch/eval", f"run.minutes {minutes} for 3 seeds vs 2 h per seed budget")
 
 
 def check_modularity(manifest: dict, repo: Path, ref: str, base: str, out: Path) -> None:

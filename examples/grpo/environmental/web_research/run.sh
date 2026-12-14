@@ -221,7 +221,9 @@ PY
         eval_split "$model" "$base_url" "$label" "$(basename "$fresh")-live" "$fresh/test.jsonl" ""
     done
     ;;
-  report)  # (image) LABEL...: one table per split over every seed file of each label; FILL=<writeup> fills it.
+  report)  # (image) LABEL...: one table per split over every seed file of each label, written to
+           # $D/eval/<labels joined by +>-<split>.json; FILL=<writeup> fills it.
+    tag=$(IFS=+; echo "$*")
     fresh=$(cd "$D" && ls -d fresh* gen-* 2>/dev/null || true)
     for split in heldout $fresh $(printf '%s-live ' $fresh); do
       compgen -G "$D/eval/${1:?label}-$split-s*.jsonl" >/dev/null || continue
@@ -230,7 +232,7 @@ PY
         runs+=(--run "$label=$(ls "$D/eval/$label-$split"-s*.jsonl | paste -sd,)")
       done
       python scripts/environments/inference/web_research_report.py "${runs[@]}" \
-        --output "$D/eval/$split.json" ${FILL:+--fill "$FILL" --table "$split"}
+        --output "$D/eval/$tag-$split.json" ${FILL:+--fill "$FILL" --table "$split"}
     done
     ;;
   hard-gen)  # (image) SEED: fresh hard items from the bundle's release pack with no key and no network, in
@@ -277,9 +279,10 @@ PY
   judge-eval)  # (image) [--seed N]... [--fresh-seed N] [MODEL [LABEL]]: the judges' one command, no Docker and no
                # key; MODEL (a Hub id or path) may come from $MODEL. Fetches the hard split's bundle (EVAL_DATASET at
                # EVAL_REVISION) into $HARD unless it holds one, checks it against hard-bundle.sha256, draws fresh
-               # items with hard-gen for --fresh-seed (or FRESH_SEED), serves MODEL with vLLM here (or uses BASE_URL)
-               # and scores held-out, fresh and gen-s* greedily (EVAL_ARGS overrides) at each --seed (default SEEDS):
-               # per-item trajectories in $HARD/eval/<label>-<split>-s<seed>.jsonl, summaries $HARD/eval/<split>.json.
+               # items with hard-gen for --fresh-seed (or FRESH_SEED), serves MODEL with vLLM here unless
+               # VLLM_SERVER_URL (http://host:port) or BASE_URL (its /v1 address) names a running server, and scores
+               # held-out, fresh and gen-s* greedily (EVAL_ARGS overrides) at each --seed (default SEEDS): per-item
+               # trajectories in $HARD/eval/<label>-<split>-s<seed>.jsonl, summaries $HARD/eval/<label>-<split>.json.
     seeds=""
     while [ $# -gt 0 ]; do
       case $1 in
@@ -303,6 +306,10 @@ PY
     [ -z "${FRESH_SEED:-}" ] || bash "$0" hard-gen "$FRESH_SEED"
     phase_time generate "$started"
     rm -f "$D/eval/$label"-*
+    if [ -z "${BASE_URL:-}" ] && [ -n "${VLLM_SERVER_URL:-}" ]; then
+      BASE_URL=${VLLM_SERVER_URL%/}
+      BASE_URL=${BASE_URL%/v1}/v1
+    fi
     [ -n "${BASE_URL:-}" ] || serve "$model"
     started=$SECONDS
     bash "$0" eval "$model" "$label" "${BASE_URL:-http://127.0.0.1:8000/v1}"
