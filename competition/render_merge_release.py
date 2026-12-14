@@ -47,7 +47,7 @@ def main() -> None:
         "scale 1.0 and saves BF16 weights after FP32 computation."
     )
     results = [
-        "The independent paired gate used greedy decoding, six turns, seeds 1–3 and generated split seed 7.",
+        "The paired gate used greedy decoding, six turns, seeds 1–3 and generated split seed 7.",
         "",
         "| Split | Base mean | Stage 2 reference | Paired s6a60 | TIES merge | Merge lane screen (seed 1) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -93,17 +93,24 @@ def main() -> None:
     for name, (base, low, high, merge) in release["general"].items():
         results.append(f"| {name} | {base:.1f} | {low:.1f}–{high:.1f} | {merge:.1f} |")
 
-    for path in (args.model_card, directory / "SUBMISSION.md"):
+    general_check = (
+        "All general capability scores were within the base model's 95% Wilson intervals. [The general check]"
+        "(../examples/grpo/environmental/web_research/general_check/README.md) pins each dataset revision and the "
+        "1,500 item IDs (IFEval 300, MMLU-Pro 500, GSM8K 500, BFCL v3 200)."
+    )
+    for path, body in (
+        (args.model_card, results),
+        (directory / "SUBMISSION.md", [general_check if "Wilson intervals." in line else line for line in results]),
+    ):
         source = replace_block(path.read_text(), "recipe", recipe)
-        path.write_text(replace_block(source, "results", "\n".join(results)))
+        path.write_text(replace_block(source, "results", "\n".join(body)))
 
     path = directory / "submission.yaml"
     yaml = path.read_text()
-    yaml = set_yaml_line(yaml, "  minutes", f"{release['judge_seconds'] / 60:.2f}")
     yaml = set_yaml_line(yaml, "  baseline", f"{splits['held-out']['base']:.3f}")
     yaml = set_yaml_line(yaml, "  value", f"{score(splits['held-out'], 'merge'):.3f}")
     gate = ", ".join(f"{name} {counts(split['merge'])}" for name, split in splits.items())
-    conditions = f"Independent paired greedy gate, six turns, seeds 1–3, fresh seed 7. Gate counts {gate}."
+    conditions = f"Paired greedy gate, six turns, seeds 1–3, fresh seed 7. Gate counts {gate}."
     yaml = set_yaml_line(yaml, "  conditions", json.dumps(conditions, ensure_ascii=False))
     points = [
         {"label": f"hard {name} (3-seed mean)", "baseline": split["base"], "value": round(score(split, "merge"), 3)}

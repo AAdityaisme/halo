@@ -34,7 +34,7 @@ partner_tracks: [modal, firecrawl, openrouter]
 title: "Grounded web research with Qwen3-4B, Halo GRPO and a TIES merge"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Train a research agent to search a frozen web, open evidence, cite supporting pages and abstain when the answer is missing, using environmental GRPO, rejection-sampled SFT, and a TIES merge of three post-training branches."
+description: "Train a research agent to search a frozen web, open evidence, cite supporting pages and abstain when the answer is missing, using environmental GRPO, rejection-sampled SFT, and a TIES merge of four post-training branches."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -56,12 +56,11 @@ base_commit: "f46dfdbb0bd1217101ed308fd449485d0602d01e"
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
   command: >-
-    MODEL="${MODEL:-$(hf download Aadir88/qwen3-4b-web-research-grpo --revision b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc)}" &&
-    EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=061cb0f20e216d448cea9dda136915a9ece4a818 bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL" rft
-  config: "examples/grpo/environmental/web_research/qwen3-4b-web-research.yaml"        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
+    uv run --no-project --with 'modal>=1.7' --with pyyaml python examples/grpo/environmental/web_research/modal/launch.py main
+  config: "competition/stage1-grpo.yaml"        # path of the configuration it uses, if any
+  gpus: 2           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 15.11
+  minutes: 129.45
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -77,7 +76,7 @@ result:
   value: 0.933
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 7
-  conditions: "Independent paired greedy gate, six turns, seeds 1–3, fresh seed 7. Gate counts held-out 280/280/280, fresh 276/275/275, generated seed 7 64/63/64."
+  conditions: "Paired greedy gate, six turns, seeds 1–3, fresh seed 7. Gate counts held-out 280/280/280, fresh 276/275/275, generated seed 7 64/63/64."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -107,14 +106,14 @@ optimization:
 finetune:
   checkpoint: "Aadir88/qwen3-4b-web-research-grpo"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "competition/stage2-rft.yaml"            # path of the Halo config you trained with
+  recipe: "competition/stage4-merge.md"            # path of the Halo config you trained with
   command: >-
     uv run --no-project --with 'modal==1.7.0' --with pyyaml modal run competition/modal_merge.py --stage merge --names ties-s6a45-g425-r7m215-l815
   dataset: "Aadir88/halo-web-research-hard"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "competition/build_rft.py"      # path of the code that generated it
+  dataset_code: ["examples/grpo/environmental/web_research/run.sh", "competition/build_rft.py", "competition/build_synth.py", "competition/mix_synth.py", "competition/build_rest.py", "competition/build_luffy8.py", "competition/build_grpo4.py", "competition/build_grpo4_s6a.py"]      # path of the code that generated it
   generated_with: ["openrouter: meta/muse-ember-1.1:free", "modal: stage-1 Qwen/Qwen3-4B-Instruct-2507 checkpoint-150", "modal: stage-2 RFT checkpoint", "openrouter: nvidia/nemotron-3-ultra-550b-a55b:free"]    # models that generated the data, each as "<service>: <model>"
   eval_command: >-
-    EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=061cb0f20e216d448cea9dda136915a9ece4a818 bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-Qwen/Qwen3-4B-Instruct-2507}"
+    EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION=061cb0f20e216d448cea9dda136915a9ece4a818 bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "${MODEL:-$(hf download Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554)}"
   eval_data: "Aadir88/halo-web-research-hard"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -125,7 +124,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal: H100 training and evaluation. Firecrawl: frozen web snapshot. OpenRouter: Nemotron-3 Ultra baseline and stage-1 question writing on the free tier."          # which partner platforms you used, and for what
+  used: "Modal: H100 training, sampling, merges and evaluation, $183.77 in December including unsubmitted experiments (examples/grpo/environmental/web_research/modal/launch.py, competition/modal_*.py). Firecrawl: frozen web snapshot, 2,795 credits for the hard snapshot plus 112 for the live-web trial (halo/data/sources/firecrawl.py, examples/grpo/environmental/web_research/run.sh). OpenRouter: Nemotron-3 Ultra baseline and stage-1 question writing on the free tier, $0 (examples/grpo/environmental/web_research/run.sh, competition/build_luffy8.py)."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -161,8 +160,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.2-sol"}, {name: "Antigravity", model: "gemini-4-neon"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "See competition/stage4-merge.md for the four-stage recipe and checkpoint provenance. The independent audit found zero direct contamination hits and one incidental fresh URL in a training search snippet. The gate recorded zero fabricated citations. Model revision b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc and dataset revision 061cb0f20e216d448cea9dda136915a9ece4a818 are the published Hugging Face revisions."
+agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Claude Code", model: "claude-sonnet-5-5"}, {name: "Claude Code", model: "claude-haiku-5-5"}, {name: "Codex", model: "gpt-6.2-sol"}, {name: "Codex", model: "gpt-6.2-astra"}, {name: "Codex", model: "gpt-6.3-astra"}, {name: "Antigravity", model: "gemini-4-neon"}, {name: "Antigravity", model: "gemini-4-hydrogen"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "See competition/stage4-merge.md for the four-stage recipe and checkpoint provenance. A separate verifier agent that did not build the data found zero direct contamination hits and one incidental fresh URL in a training search snippet. The gate recorded zero fabricated citations. Model revision b3326c90cd37ae6e35d5e9a77a4a8c59cadc2efc and dataset revision 061cb0f20e216d448cea9dda136915a9ece4a818 are the published Hugging Face revisions."
 limitations: "Frozen English release documentation. Lexical grading can miss paraphrases. Against s6a60, fresh wrong answers on answerable items rose from 3.3 to 8.3 and turn-cap hits rose from 2.3 to 6.3 per seed. Correct fresh abstentions dropped by 3.3 per seed. 14/300 fresh replies in the audited seed put a sentence before `Answer:`. The grader accepted this format."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

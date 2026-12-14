@@ -49,9 +49,9 @@ modal_run competition/modal_rft.py --stage train \
 
 The [stage-2 recipe](stage2-rft.yaml) trains rank-64 LoRA for two epochs with seed 7 and peak learning rate `2e-5`, then merges into checkpoint 150. Output is `checkpoints/rft-2026-12-11/merged`.
 
-## Stage 3 · Three ingredients
+## Stage 3 · Four ingredients
 
-### s6a
+### Stage 3a · s6a
 
 [The s6a reproduction recipe](stage3-synth.md#how-to-reproduce) constructs 431 candidates deterministically, then mixes 400 with the 895 stage-2 rows at seed 7. With the exact released mix, skip directly to training.
 
@@ -63,7 +63,7 @@ modal_run competition/modal_synth.py --stage train --mix s6a \
 
 The [synth6 recipe](synth6.yaml) uses checkpoint 150 and seed 7. Output is `synth6-2026-12-13/s6a/merged`.
 
-### ReST round 2, mix2
+### Stage 3b · ReST round 2, mix2
 
 The optional resampling command below draws eight trajectories per hard training question from the stage-2 merge (seed 7). The launcher selects the grounded rounds and creates a union. For byte-identical replays, skip resampling and concatenate the released shards in filename order.
 
@@ -106,7 +106,7 @@ modal_run competition/modal_rest7.py --stage train --mix mix2 \
 
 Training reuses the stage-2 config and starts from checkpoint 150. Output is `checkpoints/rest7-2026-12-13-mix2/merged`. The mix2 source rows hash to `6fe69c0fd8a1a07b97bb2d87144b599643b2fda5c2a4be99a6eb58715628721f`. Its snapshot is identical to the root `train_pages.jsonl`.
 
-### LUFFY mixed-policy GRPO
+### Stage 3c · LUFFY mixed-policy GRPO
 
 Use the released 378 training questions and traces. The trace set contains 302 constructed trajectories and 76 corrected, grounded Nemotron teacher trajectories. The [branch notes](luffy8-mixed-grpo.md) describe selection and the trainer changes. The raw teacher run has failed episodes and reward values from a different scoring configuration. Use the verified trace corpus for training.
 
@@ -119,7 +119,7 @@ modal_run competition/modal_luffy8.py --stage train --steps 16 --save-steps 8 \
 
 The launcher overrides the stage-1 config to use the stage-2 merge, hard training web, one off-policy member per group of eight when all policy rollouts score at most zero and a trace is available, learning rate `5e-7`, beta 0, and checkpoint saves at steps 8 and 16. The inherited training seed is 7. Use `luffy8-2026-12-13/train/checkpoint-8`.
 
-### Stage 3b · GRPO from s6a
+### Stage 3d · GRPO4 from s6a
 
 The [GRPO4 recipe](stage4-grpo.md#stage-4b-grpo-from-synth6-s6a-with-an-abstention-neutral-reward) uses seed 7, the stage-1 config with temperature 1.0, learning rate `5e-7`, beta `0.01`, and `abstention_penalty: 0.25`. The launcher starts from the s6a checkpoint and stops at the 32-minute deadline or if the reward or abstention guard trips.
 
@@ -149,7 +149,7 @@ Alternatively, inside `public.ecr.aws/whitecircle/halo:hopper-1.3.1` with the ch
 ```bash
 MODEL=$(hf download Aadir88/qwen3-4b-web-research-grpo --revision "$MODEL_REVISION")
 EVAL_DATASET=Aadir88/halo-web-research-hard EVAL_REVISION="$DATASET_REVISION" \
-  bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL" rft
+  bash examples/grpo/environmental/web_research/run.sh judge-eval --seed 1 --seed 2 --seed 3 --fresh-seed 7 "$MODEL" g425
 ```
 
 The published harness runs greedy at six turns. Generated seed 7 has 70 questions at SHA-256 `24ffe2944a3840f7fe1c1b879b6cb2385dacb64aa58ce76a3b370be7bd7fa853`. The held-out and fresh files are checked against [the pinned bundle manifest](../examples/grpo/environmental/web_research/hard-bundle.sha256). [Results, reproduction counts and limitations](SUBMISSION.md).

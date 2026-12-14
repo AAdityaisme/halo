@@ -163,7 +163,7 @@
       ]
     }
   },
-  "audit": "The independent verifier found zero direct overlaps in training questions, read or cited gold URLs, gold spans, or releases. Its GRPO4 audit found one fresh gold URL inside a training-web snippet in a row-selection episode. The GRPO4 training rollouts were clean.",
+  "audit": "A separate verifier agent that did not build the data found zero direct overlaps in training questions, read or cited gold URLs, gold spans, or releases. Its GRPO4 audit found one fresh gold URL inside a training-web snippet in a row-selection episode. The GRPO4 training rollouts were clean.",
   "fabricated_citations": 0,
   "fresh_tradeoffs": {
     "answerable_wrong": {
